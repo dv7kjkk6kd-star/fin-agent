@@ -20,13 +20,36 @@ for s,v in P.items():
     m=dict(v); P[s]=[m.get(d) for d in dates]
     missing=[d for d in dates if d not in m]
     if missing: print(s,'missing',missing[:3],file=sys.stderr)
+def atype(x):
+    c=x['asset_type_code']
+    if c: return c
+    n=x['asset_name'].upper()  # OCR záznamy (Khanna) typ nemají
+    if n.startswith(('PUT/','CALL/')) or ' CALL ' in n or ' PUT ' in n: return 'OP'
+    return 'ST' if x['symbol'] else 'OT'
 def trades(f,n):
     d=json.load(open(os_dir+f));out=[]
     for x in d['trades']:
         if x['transaction_date']<n: continue
-        out.append([x['symbol'] or '',x['asset_name'][:60],x['asset_type_code'],x['transaction_type'],x['transaction_date'],x['filed_date'],float(x['amount_min'] or 0),float(x['amount_max'] or 0),x['owner_code']])
+        out.append([x['symbol'] or '',x['asset_name'][:50],atype(x),x['transaction_type'],x['transaction_date'],x['filed_date'],float(x['amount_min'] or 0),float(x['amount_max'] or 0),x['owner_code']])
     return out
-pel=trades('pelosi.json','2025-06-01'); gre=trades('greene.json','2025-09-01')
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
+from mkdata_pols import POLS
+pols=[{'k':k,'n':n,'p':p,'s':st,'t':trades(f+'.json','2025-06-01')} for f,k,n,p,st in POLS]
+# ceny pro ostatní tickery z Yahoo (scripts/yahoo_prices.py): poslední závěr nejvýš 6 dní před datem týdne
+import bisect,datetime as _dt
+Y=json.load(open(os_dir+'yahoo.json'))
+def wk(rows):
+    ds=[r[0] for r in rows];out=[]
+    for d in dates:
+        i=bisect.bisect_right(ds,d)-1
+        ok=i>=0 and (_dt.date.fromisoformat(d)-_dt.date.fromisoformat(ds[i])).days<=6
+        out.append(rows[i][1] if ok else None)
+    return out
+for sym,rows in Y.items():
+    if sym not in P and rows: P[sym]=wk(rows)
+for sym,v in P.items():  # díra v cenách (svátek, chybějící den): vezmi poslední známou
+    for i in range(1,len(v)):
+        if v[i] is None and v[i-1] is not None: v[i]=v[i-1]
 def inst(f):
     d=json.load(open(os_dir+f));H=d['holdings']
     def r(h): return [h['holder_name'][:40],int(h['shares_held']),int(h['shares_changed']),h['shares_changed_percentage'],h['last_reported']]
@@ -36,6 +59,6 @@ def inst(f):
     keys=['total_institutional_holders','holders_with_increased_holdings','holders_with_decreased_holdings','holders_with_unchanged_holdings','total_institutional_ownership_percentage','shares_with_increased_holdings','shares_with_decreased_holdings']
     return {'sum':{k:d[k] for k in keys},'top':top,'buy':[r(h) for h in buy],'sell':[r(h) for h in sell]}
 I={s:inst(f) for s,f in [('NVDA','nvda_inst.txt'),('BE','be_inst.txt'),('INTC','intc_inst.txt')]}
-data={'asof':'2026-11-27','dates':dates,'px':{k:[round(x,2) if x else None for x in v] for k,v in P.items()},'pelosi':pel,'greene':gre,'inst':I}
-s=json.dumps(data,separators=(',',':'),ensure_ascii=False);open(pathlib.Path(__file__).resolve().parent.parent/'data'/'data.json','w').write(s);print(len(s),len(pel),len(gre),len(dates))
+data={'asof':'2026-11-27','dates':dates,'px':{k:[round(x,2) if x else None for x in v] for k,v in P.items()},'pols':pols,'inst':I}
+s=json.dumps(data,separators=(',',':'),ensure_ascii=False);open(pathlib.Path(__file__).resolve().parent.parent/'data'/'data.json','w').write(s);print(len(s),[(x['k'],len(x['t'])) for x in pols],len(P),len(dates))
 print(I['NVDA']['buy'][:3]); print(I['BE']['sum'])

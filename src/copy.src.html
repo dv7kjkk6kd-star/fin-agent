@@ -59,31 +59,32 @@
 
 <section class="band" aria-labelledby="h-sim" style="padding-top:10px">
   <div class="wrap">
-    <div class="sec-h"><h2 id="h-sim">Simulace: kopíruju Nancy Pelosi</h2><p>Skutečné obchody z roku 2026 (podle hlášení jde o obchody manžela) a skutečné týdenní ceny. Nákup proběhne na konci týdne, kdy obchod vyšel najevo.</p></div>
+    <div class="sec-h"><h2 id="h-sim">Simulace: kopíruju Nancy Pelosi</h2><p>Skutečné nákupy z roku 2026 a skutečné týdenní ceny. Nákup proběhne na konci týdne, kdy obchod vyšel najevo. Vyber si, koho kopírovat.</p></div>
     <div class="sim">
       <div class="ctl">
+        <div><label for="sp">Koho kopíruju</label><select id="sp" style="width:100%"></select></div>
         <div><label>Kolik dát do každého obchodu</label><div class="seg" id="sz"><button type="button" data-v="flat" aria-pressed="true">$1,000 do každého</button><button type="button" data-v="prop" aria-pressed="false">Podle velikosti obchodu</button></div></div>
-        <div><label>Kdy nakupuju</label><div class="seg" id="tm"><button type="button" data-v="filed" aria-pressed="true">Po zveřejnění</button><button type="button" data-v="trade" aria-pressed="false">V den jejího obchodu</button></div>
-          <p class="note" style="margin:6px 0 0">„V den jejího obchodu“ v reálu nejde, ukazuje jen, kolik stojí zpoždění.</p></div>
+        <div><label>Kdy nakupuju</label><div class="seg" id="tm"><button type="button" data-v="filed" aria-pressed="true">Po zveřejnění</button><button type="button" data-v="trade" aria-pressed="false">V den obchodu politika</button></div>
+          <p class="note" style="margin:6px 0 0">„V den obchodu politika“ v reálu nejde, ukazuje jen, kolik stojí zpoždění.</p></div>
         <label class="chk"><input type="checkbox" id="opt" checked> Opce kopírovat jako akcie</label>
         <label class="chk"><input type="checkbox" id="sells" checked> Prodat, když zveřejní prodej</label>
       </div>
       <div class="res">
         <div class="big2"><div><small>Kopie dnes</small><b id="r1">–</b><em id="r1e"></em></div><div><small>S&amp;P 500 (SPY) dnes</small><b id="r2">–</b><em id="r2e"></em></div><div><small>Rozdíl</small><b id="r3">–</b><em>proti indexu</em></div></div>
         <div class="fig" id="eq" role="img" aria-label="Vývoj hodnoty kopie a indexu"></div>
-        <div class="lgd"><span><i style="background:#3ddc84"></i>Kopie Pelosi</span><span><i style="background:#9cc7ae;height:0;border-top:2px dashed #9cc7ae"></i>Stejné peníze ve SPY</span></div>
+        <div class="lgd"><span><i style="background:#3ddc84"></i><span id="lgn">Kopie Pelosi</span></span><span><i style="background:#9cc7ae;height:0;border-top:2px dashed #9cc7ae"></i>Stejné peníze ve SPY</span></div>
       </div>
     </div>
     <div class="box2 scroll" style="margin-top:18px"><table class="tbl"><thead><tr><th>Ticker</th><th>Typ</th><th>Obchod</th><th>Zveřejněno</th><th class="r">Zpoždění</th><th class="r">Vklad</th><th class="r">Nákup</th><th class="r">Dnes / prodej</th><th class="r">Výnos</th><th class="r">SPY stejně</th></tr></thead><tbody id="pos"></tbody></table></div>
-    <p class="src">Zdroj: Alpha Vantage (hlášení Sněmovny reprezentantů USA, týdenní upravené ceny), stav k 27. 11. 2026. TEM a WBD nejsou v simulaci, ceny jsem pro ně nestahoval. Minulé výsledky nic neslibují.</p>
+    <p class="src">Zdroj: Alpha Vantage (hlášení Sněmovny reprezentantů USA, týdenní upravené ceny), stav k 27. 11. 2026. Ceny akcií mimo hlavní sadu jsou z Yahoo Finance. Tickery bez ceny (zrušené, OTC) se přeskočí. Minulé výsledky nic neslibují.</p>
   </div>
 </section>
 
 <section class="band" aria-labelledby="h-fd" style="padding-top:0">
   <div class="wrap">
-    <div class="sec-h"><h2 id="h-fd">Všechna zveřejnění</h2><p>Obchody Nancy Pelosi od června 2025 a Marjorie Taylor Greene od září 2025. Částky se hlásí jen v rozpětí.</p></div>
+    <div class="sec-h"><h2 id="h-fd">Všechna zveřejnění</h2><p>Obchody 10 kongresmanů od června 2025. Částky se hlásí jen v rozpětí.</p></div>
     <div class="box2">
-      <div class="filters"><select id="fp" aria-label="Politik"><option value="all">Všichni</option><option value="P">Nancy Pelosi (D, CA)</option><option value="G">Marjorie Taylor Greene (R, GA)</option></select>
+      <div class="filters"><select id="fp" aria-label="Politik"><option value="all">Všichni</option></select>
         <select id="ft" aria-label="Typ"><option value="all">Nákupy i prodeje</option><option value="BUY">Jen nákupy</option><option value="SELL">Jen prodeje</option></select><span id="fc" class="note" style="margin:0"></span></div>
       <div class="scroll" style="max-height:560px;overflow-y:auto"><table class="tbl"><thead><tr><th>Politik</th><th>Typ</th><th>Ticker</th><th>Aktivum</th><th>Obchod</th><th>Zveřejněno</th><th class="r">Částka</th></tr></thead><tbody id="all"></tbody></table></div>
     </div>
@@ -149,34 +150,38 @@ const idxOn=d=>{for(let i=0;i<N;i++)if(DT[i]>=d)return i;return -1};
 const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 const fmtD=d=>{const[y,m,x]=d.split('-');return`${+x}. ${+m}. ${y}`};
 const mid=t=>(t[6]+t[7])/2;
-let S={sz:'flat',tm:'filed',opt:true,sells:true};
-function simulate(){const P=DATA.pelosi.filter(t=>t[0]&&PX[t[0]]&&t[4]>='2026-01-01'),buys=P.filter(t=>t[3]==='BUY'&&(t[2]==='ST'||(S.opt&&t[2]==='OP')));
+let S={p:'P',sz:'flat',tm:'filed',opt:true,sells:true};
+const POL=Object.fromEntries(DATA.pols.map(x=>[x.k,x]));
+function simulate(){const P=POL[S.p].t.filter(t=>t[0]&&PX[t[0]]&&t[4]>='2026-01-01'),buys=P.filter(t=>t[3]==='BUY'&&(t[2]==='ST'||(S.opt&&t[2]==='OP')));
   const pos=buys.map(t=>{const d=S.tm==='filed'?t[5]:t[4],i=idxOn(d);const sell=S.sells?P.find(s=>s[0]===t[0]&&s[3]==='SELL'&&s[5]>t[5]):null;const j=sell?idxOn(sell[5]):N-1;
     const amt=S.sz==='flat'?1000:mid(t)/1000,px=PX[t[0]],b=px[i],e=px[j],sb=PX.SPY[i],se=PX.SPY[j];return{t,i,j,amt,b,e,sb,se,ret:e/b-1,sret:se/sb-1,sold:!!sell,lag:dd(t[4],t[5])}}).filter(p=>p.i>=0&&p.b);
   const curve=DT.map((_,k)=>{let c=0,s=0;pos.forEach(p=>{if(k<p.i)return;const kk=Math.min(k,p.j);c+=p.amt*PX[p.t[0]][kk]/p.b;s+=p.amt*PX.SPY[kk]/p.sb});return[c,s]});
   const inv=pos.reduce((a,p)=>a+p.amt,0);return{pos,curve,inv}}
-function render(){const R=simulate(),f=R.curve.at(-1),inv=R.inv;
+function render(){const R=simulate(),f=R.curve.at(-1),inv=R.inv,nm=POL[S.p].n;$('#h-sim').textContent='Simulace: kopíruju '+nm;$('#lgn').textContent='Kopie '+nm.split(' ').at(-1);
+  if(!inv){['#r1','#r2','#r3'].forEach(x=>{$(x).textContent='–';$(x).style.color=''});$('#r1e').textContent='žádný nákup akcií v roce 2026';$('#r2e').textContent='';$('#pos').innerHTML='<tr><td colspan="10">'+esc(nm)+' v roce 2026 nezveřejnil(a) žádný nákup akcie, který by šel ocenit.</td></tr>';LR=R;drawEq();return R}
   $('#r1').textContent=usd(f[0]);$('#r1').style.color=f[0]>=inv?'#3ddc84':'#ff5c7a';$('#r1e').textContent=`vloženo ${usd(inv)} · ${sgn((f[0]/inv-1)*100,1,' %')}`;
   $('#r2').textContent=usd(f[1]);$('#r2e').textContent=sgn((f[1]/inv-1)*100,1,' %');const df=(f[0]-f[1])/inv*100;$('#r3').textContent=sgn(df,1,' p.b.');$('#r3').style.color=df>=0?'#3ddc84':'#ff5c7a';
   $('#pos').innerHTML=R.pos.map(p=>`<tr><td><b>${esc(p.t[0])}</b></td><td>${p.t[2]==='OP'?'opce → akcie':'akcie'}</td><td>${fmtD(p.t[4])}</td><td>${fmtD(p.t[5])}</td><td class="r">${p.lag} dní</td><td class="r">${usd(p.amt)}</td>
     <td class="r">${nf(p.b,2)} <small style="color:var(--muted)">${fmtD(DT[p.i])}</small></td><td class="r">${nf(p.e,2)}${p.sold?' <small style="color:var(--muted)">prodáno</small>':''}</td><td class="r ${p.ret>=0?'up':'dn'}">${sgn(p.ret*100,1,' %')}</td><td class="r ${p.sret>=0?'up':'dn'}">${sgn(p.sret*100,1,' %')}</td></tr>`).join('');
   LR=R;drawEq();return R}
 const eEl=$('#eq');let LR=null;
-const drawEq=fig(eEl,(W,H,R0)=>{const R=LR=(R0&&R0.curve)?R0:LR;if(!R)return;const c=R.curve,s0=c.findIndex(v=>v[0]>0),cv=c.slice(s0),l=56,r=12,t=12,b=26,all=cv.flat(),lo=Math.min(...all)*.95,hi=Math.max(...all)*1.03;
+const drawEq=fig(eEl,(W,H,R0)=>{const R=LR=(R0&&R0.curve)?R0:LR;if(!R)return;if(!R.inv){eEl.innerHTML='';return}const c=R.curve,s0=c.findIndex(v=>v[0]>0),cv=c.slice(s0),l=56,r=12,t=12,b=26,all=cv.flat(),lo=Math.min(...all)*.95,hi=Math.max(...all)*1.03;
   const x=i=>l+(W-l-r)*i/(cv.length-1),y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo)),pa=cv.map((v,i)=>[x(i),y(v[0])]),pb=cv.map((v,i)=>[x(i),y(v[1])]);let g='';
   for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="#163826"/><text x="${l-8}" y="${y(v)+4}" fill="#7fae93" font-size="11" text-anchor="end">$${v>=1e6?nf(v/1e6,1)+'M':v>=1e4?nf(v/1e3,0)+'k':nf(v/1e3,1)+'k'}</text>`}
   const mo=[];for(let i=0;i<cv.length;i++){const d=DT[s0+i];if(i===0||d.slice(5,7)!==DT[s0+i-1].slice(5,7))mo.push([i,+d.slice(5,7)])}
   g+=mo.filter((_,k)=>W>520||k%2===0).map(([i,m])=>`<text x="${x(i)}" y="${H-6}" fill="#7fae93" font-size="11">${['','led','úno','bře','dub','kvě','čvn','čvc','srp','zář','říj','lis','pro'][m]}</text>`).join('');
   eEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="Plus Jakarta Sans,sans-serif">${g}<path d="${line(pa)}L${pa.at(-1)[0]},${H-b}L${l},${H-b}Z" fill="#3ddc84" opacity=".08"/><path d="${line(pb)}" fill="none" stroke="#9cc7ae" stroke-width="2" stroke-dasharray="5 5"/><path d="${line(pa)}" fill="none" stroke="#3ddc84" stroke-width="2.6"/><circle cx="${pa.at(-1)[0]}" cy="${pa.at(-1)[1]}" r="5" fill="#3ddc84"/></svg>`});
 function seg(id,key){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));LR=render();drawEq()})}
+$('#sp').innerHTML=DATA.pols.map(x=>`<option value="${x.k}">${esc(x.n)} (${x.p}, ${x.s}) · ${x.t.length} obchodů</option>`).join('');$('#sp').addEventListener('change',e=>{S.p=e.target.value;LR=render();drawEq()});
 seg('#sz','sz');seg('#tm','tm');$('#opt').addEventListener('change',e=>{S.opt=e.target.checked;LR=render();drawEq()});$('#sells').addEventListener('change',e=>{S.sells=e.target.checked;LR=render();drawEq()});
 
 /* feed + all */
-const ALL=[...DATA.pelosi.map(t=>['P',...t]),...DATA.greene.map(t=>['G',...t])].sort((a,b)=>b[6]<a[6]?-1:b[6]>a[6]?1:0);
+const ALL=DATA.pols.flatMap(x=>x.t.map(t=>[x.k,...t])).sort((a,b)=>b[6]<a[6]?-1:b[6]>a[6]?1:0);
 const amt=t=>t[7]?`${usd(Math.round(t[7]))}–${usd(t[8])}`:'—';
-const who={P:'Pelosi',G:'Greene'};
-function renderAll(){const p=$('#fp').value,ty=$('#ft').value,L=ALL.filter(t=>(p==='all'||t[0]===p)&&(ty==='all'||t[4]===ty));$('#fc').textContent=L.length+' obchodů';
-  $('#all').innerHTML=L.map(t=>`<tr><td>${who[t[0]]}</td><td><span class="pill ${t[4]==='BUY'||t[4]==='SELL'?t[4]:'OTHER'}">${t[4]==='BUY'?'NÁKUP':t[4]==='SELL'?'PRODEJ':'JINÉ'}</span></td><td><b>${esc(t[1]||'—')}</b></td><td style="white-space:normal;min-width:200px">${esc(t[2])}</td><td>${fmtD(t[5])}</td><td>${fmtD(t[6])}</td><td class="r">${amt(t)}</td></tr>`).join('')}
+const who=Object.fromEntries(DATA.pols.map(x=>[x.k,x.n]));
+$('#fp').insertAdjacentHTML('beforeend',DATA.pols.map(x=>`<option value="${x.k}">${esc(x.n)} (${x.p}, ${x.s})</option>`).join(''));
+function renderAll(){const p=$('#fp').value,ty=$('#ft').value,L=ALL.filter(t=>(p==='all'||t[0]===p)&&(ty==='all'||t[4]===ty));const MAX=400;$('#fc').textContent=L.length>MAX?`${L.length} obchodů, zobrazeno nejnovějších ${MAX}`:L.length+' obchodů';
+  $('#all').innerHTML=L.slice(0,MAX).map(t=>`<tr><td>${who[t[0]]}</td><td><span class="pill ${t[4]==='BUY'||t[4]==='SELL'?t[4]:'OTHER'}">${t[4]==='BUY'?'NÁKUP':t[4]==='SELL'?'PRODEJ':'JINÉ'}</span></td><td><b>${esc(t[1]||'—')}</b></td><td style="white-space:normal;min-width:200px">${esc(t[2])}</td><td>${fmtD(t[5])}</td><td>${fmtD(t[6])}</td><td class="r">${amt(t)}</td></tr>`).join('')}
 $('#fp').addEventListener('change',renderAll);$('#ft').addEventListener('change',renderAll);
 const feedL=ALL.filter(t=>t[1]).slice(0,24);let fi=0;
 function pushFeed(){const t=feedL[fi%feedL.length];fi++;const d=document.createElement('div');d.className='fl';
@@ -197,19 +202,19 @@ $('#fs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 
 /* init */
 renderAll();renderFund('NVDA');LR=render();
-const base=LR,fin=base.curve.at(-1),lags=DATA.pelosi.filter(t=>t[4]>='2026-01-01').map(t=>dd(t[4],t[5]));
+const base=LR,fin=base.curve.at(-1),lags=POL.P.t.filter(t=>t[4]>='2026-01-01').map(t=>dd(t[4],t[5]));
 $('#h1').textContent=sgn((fin[0]/base.inv-1)*100,1,' %');$('#h1').style.color=fin[0]>=base.inv?'#3ddc84':'#ff5c7a';$('#h2').textContent=sgn((fin[1]/base.inv-1)*100,1,' %');
 $('#h3').textContent=Math.round(lags.reduce((a,b)=>a+b,0)/lags.length)+' dní';
 const tk=[...new Set(base.pos.map(p=>p.t[0]))];
 $('#cvCz').textContent=`Postavil jsem nástroj, který z veřejných hlášení sleduje obchody amerických kongresmanů a 13F hlášení fondů a backtestuje jejich kopírování: ${base.pos.length} obchodů v ${tk.length} titulech, nákup až po zveřejnění, srovnání s S&P 500 (${sgn((fin[0]/base.inv-1)*100,1,' %')} vs ${sgn((fin[1]/base.inv-1)*100,1,' %')}) a vyčíslení ceny zpoždění.`;
 $('#cvEn').textContent=`Built a tool that tracks US congressional trade disclosures and 13F fund filings and backtests copying them: ${base.pos.length} trades across ${tk.length} tickers entered only after public disclosure, benchmarked against the S&P 500 (${sgn((fin[0]/base.inv-1)*100,1,'%')} vs ${sgn((fin[1]/base.inv-1)*100,1,'%')}), with the cost of disclosure lag quantified.`;
 agentRun($('#hub'),{box:{hello:'Radar zapnutý',meta:'projekt 4 · copy trader',path:'~/copy-trader',
-  activity:[['dnes','Načteno 73 zveřejnění'],['dnes','13F: NVDA · BE · INTC']],newsTitle:'Sleduju',news:['Nancy Pelosi <span class="dim">(D, CA)</span>','Marjorie Taylor Greene <span class="dim">(R, GA)</span>','13F hlášení fondů']},
+  activity:[['dnes',`Načteno ${ALL.length} zveřejnění`],['dnes','13F: NVDA · BE · INTC']],newsTitle:'Sleduju',news:[...DATA.pols.slice(0,3).map(x=>`${esc(x.n)} <span class="dim">(${x.p}, ${x.s})</span>`),`+ ${DATA.pols.length-3} dalších · 13F fondů`]},
   prompt:'najdi nové obchody politiků a fondů a spočítej, jak by dopadla kopie',
-  steps:[{t:`Čtu hlášení Kongresu — ${ALL.length} obchodů`},{t:'Stahuju ceny a 13F',bar:['8/8',' NVDA · AMZN · GOOGL · INTC · BE · UBER · VST · SPY']},
+  steps:[{t:`Čtu hlášení Kongresu — ${ALL.length} obchodů`},{t:'Stahuju ceny a 13F',bar:[`${Object.keys(PX).length}/${Object.keys(PX).length}`,' tickerů · týdenní ceny · SPY']},
     {t:`Kopie Pelosi od ledna 2026: ${$('#h1').textContent}`,sub:`SPY za stejných podmínek ${$('#h2').textContent}`}]});
 const replay=agentRun($('#ag'),{box:{hello:'Vítej zpět!',meta:'projekt 4 · copy trader',path:'~/copy-trader',activity:[['dnes','Uložena data Alpha Vantage']],news:['/agents pro subagenty']},
-  prompt:'@copy_trader_prompt.pdf — Pelosi a Greene, posledních 12 měsíců',
+  prompt:`@copy_trader_prompt.pdf — ${DATA.pols.length} kongresmanů, posledních 12 měsíců`,
   steps:[{t:`Stahuju obchody — ${ALL.length} zveřejnění`},{t:'Backtest kopírování',bar:[`${base.pos.length}/${base.pos.length}`,' nákup po zveřejnění · SPY benchmark']},{t:'Write(<u>copy_trader_report.xlsx</u>)',sub:'pozice · graf kopie vs SPY · 13F · omezení'}]});
 $('#replay').addEventListener('click',replay);
 $('#copyP').addEventListener('click',e=>copyText(e.currentTarget,$('#ptext').textContent));

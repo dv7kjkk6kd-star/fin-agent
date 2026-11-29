@@ -54,17 +54,18 @@ Novou stránku přidáš do seznamu `PAGES` v build.py.
 1. **Earnings:** dashboard CALLSCORE (živý graf, tabulka), slovníkový analyzátor přepisu (skóre, tón, hedge slova, výhled, capex tón, konkrétnost výhledu, Q&A obrana) a report ve stylu Excelu se 4 grafy a regresí (R²).
 2. **Portfolio:** parser portfolia zadaného běžnou řečí, editor, PORT terminál, dashboard, terminál REBALANCE s tlačítky BUY a SELL a JSON návrh (obchody, metriky před a po, kontrola omezení). Riziko počítají předpoklady podle třídy aktiv v `CLS` a `corr()`.
 3. **Fraud:** graf anomálií (klouzavé z-skóre), účetní kniha s lupou, kterou jde upravovat, Beneish M-Score, Altman Z-Score, DSO, DIO, DPO, akruály, Benford, rizikové skóre 0–100, rozpory mezi MD&A a čísly (pole `RULES`), případ Wirecard a report s pořadím firem.
-4. **Copy Trader:** skutečná data z Alpha Vantage ke 27. 11. 2026. Obchody Nancy Pelosi (od 6/2025) a Marjorie Taylor Greene (od 9/2025), simulace kopírování Pelosi od 1/2026 s nákupem po zveřejnění proti SPY, 13F pro NVDA, BE a INTC. Výsledek: kopie −22,4 % proti SPY −0,1 %.
+4. **Copy Trader:** skutečná data z Alpha Vantage ke 27. 11. 2026. Obchody 10 kongresmanů od 6/2025 (seznam v `scripts/mkdata_pols.py`), v simulaci se vybírá, koho kopírovat (nákupy od 1/2026, nákup po zveřejnění, proti SPY). 13F pro NVDA, BE a INTC. Výsledek Pelosi: kopie −21,8 % proti SPY +0,4 %. Greene a Bresnahan v roce 2026 akcie nekupovali, simulace je u nich prázdná.
 
 ## Data pro Copy Trader
 
-- **Zdroj:** konektor Alpha Vantage (MCP). Použité nástroje jsou CONGRESS_TRADES (bioguide_id P000197 Pelosi, G000596 Greene), TIME_SERIES_WEEKLY_ADJUSTED a INSTITUTIONAL_HOLDINGS.
+- **Zdroj:** konektor Alpha Vantage (MCP). Použité nástroje jsou CONGRESS_TRADES (bioguide_id v `scripts/mkdata_pols.py`; velké odpovědi vrací `data_url`, který jde stáhnout curlem bez klíče), TIME_SERIES_WEEKLY_ADJUSTED a INSTITUTIONAL_HOLDINGS.
 - **Limit:** bezplatný klíč má 25 dotazů denně a nejvýš 1 dotaz za sekundu, takže je potřeba šetřit.
 - **Ceny BE** jsou v mkdata.py natvrdo, protože přišly přímo v chatu a ne jako soubor.
-- **Chybí:** TEM a WBD nejsou ocenění, takže nejsou v simulaci.
+- **Ceny ostatních tickerů:** `python3 -I scripts/yahoo_prices.py` stáhne z Yahoo (curlem, Python na Macu nemá certifikáty) do `data/raw/yahoo.json`. Bez ceny je jen USOU.
+- **Khanna:** API vrací max. 3000 obchodů, u něj to pokrývá jen 22. 1.–listopad 2026.
+- **Crenshaw:** odpověď přišla v chatu, v `crenshaw.json` jsou jen jeho obchody z roku 2026.
 
 ## Další kroky (návrhy)
 
 - **Automatická aktualizace dat:** skript, který stáhne nová data přes Alpha Vantage API (klíč v `.env`, necommitovat), spustí mkdata.py a build.py.
-- **Rozšíření Copy Traderu:** víc politiků (POLITICIAN_METADATA) a ceny pro TEM a WBD.
 - **Publikace:** po změnách znovu publikovat do artefaktu (slug `a1b86bbb-40c3-4155-a69c-bcd58aefbf84`, režim patch, soubory z `out/`), případně na GitHub Pages.
