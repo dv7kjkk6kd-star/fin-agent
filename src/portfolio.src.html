@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="cs"><head><!--@HEAD:Portfolio Rebalancer@-->
+/* PORT terminal */
+.port{background:#090a1c;color:#e9e9f2;font:13px/1.45 var(--mono);padding:14px clamp(10px,2vw,18px) 16px}
+.port-h{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding-bottom:12px}
+.port-h b{color:#f5a524}.port-h .live{margin-left:auto;color:#3ddc84}.port-h .live::before{content:"● "}.port-h .u{color:#f5a524}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.pk div{border:1px solid #262a5a;background:#0d0f2a;padding:10px 12px}
+.pk small{display:block;color:#8f93c0;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.pk strong{font:600 clamp(22px,3vw,30px) var(--sans);font-variant-numeric:tabular-nums}
+.pchart{border:1px solid #262a5a;background:#0b0c25;margin-top:10px;padding:8px 10px}
+.pchart small{color:#b9bce0;font-size:11px}
+.pchart .fig{min-height:240px}
+.ptab{border:1px solid #262a5a;margin-top:10px}
+.ptab .r{display:grid;grid-template-columns:62px 76px 76px minmax(0,1fr);gap:12px;align-items:center;padding:7px 12px;background:#12145a}
+.ptab .r:nth-child(odd){background:#0f1150}.ptab .r.h{background:#0b0c25;color:#8f93c0;font-size:11px;letter-spacing:.06em}
+.ptab .r b{color:#f5c24b}.ptab .wb{display:flex;align-items:center;gap:8px}.ptab .wb i{display:block;height:11px;background:#57d6ff}
+/* conversational input */
+.chat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+@media(max-width:920px){.chat{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.box textarea{min-height:150px;font:15px/1.55 var(--sans)}
+.ed{width:100%;min-width:400px;border-collapse:collapse;table-layout:fixed}.ed th:nth-child(1){width:27%}.ed th:nth-child(2){width:25%}.ed th:nth-child(5){width:48px}
+.ed th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:4px 6px}
+.ed td{padding:4px 4px}
+.ed input{min-height:40px;padding:6px 8px;font-size:15px;width:100%}
+.ed td:first-child input{text-transform:uppercase;font-family:var(--mono)}
+.ed .x{background:none;border:0;color:var(--muted);font-size:20px;width:40px;height:40px;border-radius:8px}.ed .x:hover{background:var(--line);color:var(--ink)}
+.sumrow{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px}
+.warn{color:#c8102e;font-weight:600}.ok{color:var(--green2);font-weight:600}
+.parsed{font-size:14px;color:var(--muted);margin:10px 0 0}
+/* dashboard */
+.dash{background:#0d0d10;color:#f1f1f4;border-radius:22px;padding:clamp(14px,2vw,22px);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.dh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#111;background:conic-gradient(#8b6cff,#5cc8ff,#c7f45a,#8b6cff)}
+.dh b{display:block;font-size:19px}.dh small{color:#8d8d96}.dh .dt{margin-left:auto;color:#8d8d96}
+.dc{background:#16161b;border:1px solid #23232a;border-radius:16px;padding:16px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.tv small{color:#a3a3ad}.tv strong{display:block;font-size:clamp(40px,6vw,62px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tv .chg{margin-top:8px;color:#a3a3ad}.tv .chg b{color:#d4ff3d}
+.mets{display:flex;gap:22px;flex-wrap:wrap}
+.mets div small{display:block;color:#a3a3ad;font-size:13px}.mets div b{font-size:22px;font-variant-numeric:tabular-nums}.mets div em{display:block;font-style:normal;color:#77777f;font-size:12px}
+.rng{display:flex;gap:4px;margin:14px 0 4px;flex-wrap:wrap;align-items:center}
+.rng button{background:none;border:0;color:#8d8d96;font-weight:700;min-height:36px;min-width:40px;border-radius:8px}
+.rng button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px 0 #8b6cff}
+.rng .lg{margin-left:auto;font-size:13px;color:#cfcfd6;display:flex;gap:14px}
+.dash .fig{min-height:250px}
+.dg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;margin-top:12px}
+@media(max-width:820px){.dg{grid-template-columns:1fr}.top{grid-template-columns:1fr}}
+.dc h4{margin:0 0 10px;font-size:15px;color:#d5d5dc;font-weight:600}
+.alloc{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.alloc svg{width:170px;height:170px;flex:none}
+.alloc ul{list-style:none;margin:0;padding:0;flex:1;min-width:140px}
+.alloc li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-weight:600}.alloc li i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.hold .r{display:grid;grid-template-columns:minmax(0,1.3fr) 80px minmax(80px,auto) 64px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #23232a}
+.hold .r:first-child{border-top:0}.hold b{display:block}.hold small{color:#8d8d96;font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hold .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.hold .c{text-align:right;font-weight:600}
+@media(max-width:480px){.hold .r{grid-template-columns:minmax(0,1fr) 70px 70px}.hold .c{display:none}}
+.drift .r{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;padding:6px 0;font-weight:600}
+.drift .ax{position:relative;height:18px}.drift .ax::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:1px;background:#3a3a44}
+.drift .ax i{position:absolute;top:2px;height:14px;border-radius:3px}.drift .ax em{position:absolute;top:0;font-style:normal;font-size:12px;white-space:nowrap}
+/* REBAL terminal */
+.rb{background:#000;color:#fff;font-family:var(--mono);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -28px rgba(0,0,0,.6)}
+.rb .help{display:flex;justify-content:space-between;background:#121212;padding:8px 14px;font-size:12px}.rb .help span:first-child{color:#3ddc84}
+.rb .hd{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:18px 16px 10px;flex-wrap:wrap}
+.rb h3{margin:0;color:#f5b82e;font-size:clamp(22px,3.2vw,32px);letter-spacing:.08em;font-weight:700}
+.rb .hd small{color:#bfbfd0;letter-spacing:.06em}
+.rb .md{text-align:right}.rb .md small{color:#f5b82e;font-size:11px;letter-spacing:.14em}.rb .md strong{display:block;font:700 clamp(40px,7vw,66px) var(--sans);line-height:1;transition:color .4s}
+.rbt{min-width:640px}
+.rbr{display:grid;grid-template-columns:90px minmax(140px,1.6fr) 80px 80px 86px 100px;gap:10px;align-items:center;padding:0 14px}
+.rbr.h{color:#f5b82e;font-size:11px;letter-spacing:.12em;padding-top:8px;padding-bottom:8px;border-bottom:1px solid #f5b82e}
+.rbr.d{background:#16127a;min-height:62px;border-top:1px solid #2a25a8}
+.rbr.d:nth-child(odd){background:#1a1690}
+.rbr .tk{color:#f5b82e;font-weight:700;font-size:20px}
+.rbr .wb{display:flex;align-items:center;gap:10px}
+.rbr .tr{position:relative;flex:1;height:14px;background:#0a0838;border:1px solid #2a25a8}
+.rbr .tr i{position:absolute;left:0;top:0;bottom:0;background:#4fd8ff;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.rbr .tr u{position:absolute;top:-5px;bottom:-5px;width:2px;background:#f5c400}
+.rbr .w{font-size:17px;min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
+.rbr .tg{color:#a7a0ff;font-size:16px}.rbr .dr{font-size:16px;transition:color .4s}
+.rbr .ac{align-self:stretch;display:grid;place-items:center;font-weight:700;letter-spacing:.14em;font-size:13px;transition:background .4s,color .4s}
+.rbr .td{font-size:16px;font-variant-numeric:tabular-nums}
+.ac.SELL{color:#ff3b6b}.ac.BUY{color:#3ddc84}.ac.FUND{color:#f5b82e}.ac.HOLD{color:#8f8fb0}
+.ac.flash{background:#3ee07a;color:#0b3d1c}.ac.FILLED{color:#3ddc84}.ac.FILLED.s{color:#ff3b6b}
+.blot{padding:10px 14px 4px}.blot small{color:#bfbfd0;font-size:11px;letter-spacing:.14em}
+.bl{display:grid;grid-template-columns:70px 60px 70px minmax(0,1fr) 80px;gap:10px;padding:5px 10px;margin-top:4px;background:#0f0f14;border-left:3px solid #3ddc84;font-size:14px;animation:slin .35s ease}
+.bl.s{border-color:#ff3b6b}.bl .sd{color:#3ddc84;font-weight:700;letter-spacing:.1em}.bl.s .sd{color:#ff3b6b}.bl .st{text-align:right;color:#3ddc84;letter-spacing:.1em;font-size:12px}.bl.s .st{color:#ff3b6b}
+.bl.m{border-color:#f5b82e;color:#f5b82e}
+@keyframes slin{from{opacity:0;transform:translateX(-8px)}}
+.sums{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 14px}
+.sums div{border:1.5px solid #3ddc84;background:rgba(61,220,132,.08);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#3ddc84;font-weight:700;letter-spacing:.08em;opacity:.35;transition:opacity .4s}
+.sums div.on{opacity:1}.sums div:last-child{border-color:#ff3b6b;background:rgba(255,59,107,.08);color:#ff3b6b}
+.sums b{color:#fff;font:700 20px var(--sans)}.sums small{font-size:10px;color:#bfbfd0}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:8px 14px 16px}
+.bb{min-height:56px;border:0;border-radius:6px;font:800 20px var(--mono);letter-spacing:.2em;color:#08140c;background:#3ee07a;box-shadow:0 4px 0 #1f9a4c}
+.bb.s{background:#e0234e;color:#2a0410;box-shadow:0 4px 0 #8f1230}
+.bb:active{transform:translateY(3px);box-shadow:none}.bb:disabled{opacity:.35;cursor:not-allowed}
+.rbfoot{display:flex;justify-content:space-between;gap:10px;padding:0 14px 14px;color:#9d9db8;font-size:12px;flex-wrap:wrap}
+.rbfoot button{background:none;border:1px solid #444;color:#ddd;border-radius:6px;min-height:36px;padding:0 12px;font:12px var(--mono)}
+/* JSON + metrics */
+.prop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:920px){.prop{grid-template-columns:1fr}}
+.json{background:#0f1012;color:#d8d8dc;border-radius:14px;padding:14px 16px;font:12.5px/1.55 var(--mono);max-height:560px;overflow:auto;margin:0}
+.json .k{color:#f5a524}.json .s{color:#9be29b}.json .n{color:#57e3f0}
+.pp table{width:100%;border-collapse:collapse;font-size:15px}
+.pp th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.pp td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pp td:not(:first-child),.pp th:not(:first-child){text-align:right}
+.pp .better{color:var(--green2);font-weight:700}.pp .worse{color:#c8102e;font-weight:700}
+.rat{margin-top:16px;font-size:16px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+</style></head><body>
+<!--@TOPBAR@-->
+<main>
+<section class="band" style="padding-bottom:20px">
+  <div class="wrap">
+    <p class="caption">Portfolio se časem <span class="hl">rozjede</span> a začne být riskantní</p>
+    <div class="win reveal in" style="background:#090a1c"><div class="win-bar" style="background:#15162e"><i></i><i></i><i></i><span class="t">PORT &lt;GO&gt; — student@terminal</span></div>
+      <div class="port">
+        <div class="port-h"><b>PORT</b><span>Portfolio &amp; Risk Analytics</span><span class="live">LIVE</span><span class="u">STUDENT</span></div>
+        <div class="pk"><div><small>Hodnota portfolia</small><strong id="pV">–</strong></div><div><small>Denní P&amp;L</small><strong id="pD">–</strong></div><div><small>Volatilita (odhad)</small><strong id="pS" style="color:#f5c84b">–</strong></div></div>
+        <div class="pchart"><small>PORTFOLIO · 1D · 5 min svíčky</small><div class="fig" id="candles"></div></div>
+        <div class="ptab scroll" id="ptab"></div>
+      </div>
+    </div>
+    <div class="ptitle" style="--c:var(--orange)"><h1><span>2.</span> Portfolio Rebalancer</h1><div class="sub">Drift · obchody · riziko</div><div class="bar"></div></div>
+    <p class="lead">Napiš běžnou řečí, co vlastníš a jaké máš cílové váhy. Stránka spočítá drift, přesné obchody na celé kusy a riziko před a po. Pak klikneš BUY a SELL.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-chat" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-chat">Řekni, co vlastníš</h2><p>Stačí věta jako v příkladu. Rozumí procentům, dolarům, tickerům i slovu „hotovost“.</p></div>
+    <div class="chat">
+      <form class="box" id="chatF">
+        <label for="say">Tvoje portfolio a cíl</label>
+        <textarea id="say">Mám investováno $248,630: 52 % ve VOO, 9.5 % ve VXUS, 18 % v BND, 12.5 % v GLD a 8 % v hotovosti. Cíl je 40 % VOO, 15 % VXUS, 30 % BND, 10 % GLD a 5 % hotovost. Řekni mi přesně, co koupit a prodat.</textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="submit">Spočítat obchody</button><button class="btn ghost" type="button" id="ex2">Jiný příklad</button></div>
+        <p class="parsed" id="parsed" aria-live="polite"></p>
+      </form>
+      <div class="box">
+        <div class="scroll"><table class="ed"><thead><tr><th>Ticker</th><th>Cena $</th><th>Teď %</th><th>Cíl %</th><th></th></tr></thead><tbody id="edRows"></tbody></table></div>
+        <div class="sumrow"><label for="totV" style="display:flex;align-items:center;gap:8px">Celkem $ <input id="totV" type="number" min="0" step="1" style="width:150px"></label>
+          <button class="btn small ghost" type="button" id="addPos">+ Přidat pozici</button><span id="sums"></span></div>
+        <p class="note">Ceny jsou ukázkové, přepiš je na aktuální. Riziko počítá z dlouhodobých předpokladů výnosu, volatility a korelací podle typu aktiva.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-dash" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-dash">Přehled portfolia</h2><p>Vývoj hodnoty je simulovaný z předpokladů rizika, ne skutečná historie.</p></div>
+    <div class="dash reveal">
+      <div class="dh"><div class="av">S</div><div><b>Student</b><small>Brokerage · Individual</small></div><span class="dt" id="today"></span></div>
+      <div class="dc">
+        <div class="top"><div class="tv"><small>Celková hodnota</small><strong id="dV">–</strong><div class="chg" id="dChg"></div></div>
+          <div class="mets" id="mets"></div></div>
+        <div class="rng" id="rng"><button type="button" aria-pressed="false">1D</button><button type="button" aria-pressed="false">1W</button><button type="button" aria-pressed="false">1M</button><button type="button" aria-pressed="false">3M</button><button type="button" aria-pressed="true">1Y</button><button type="button" aria-pressed="false">ALL</button>
+          <span class="lg"><span><i style="display:inline-block;width:14px;height:3px;background:#8b6cff;vertical-align:middle;margin-right:6px"></i>Student</span><span><i style="display:inline-block;width:14px;border-top:2px dashed #9a9aa4;vertical-align:middle;margin-right:6px"></i>S&amp;P 500</span></span></div>
+        <div class="fig" id="area"></div>
+      </div>
+      <div class="dg">
+        <div class="dc"><h4>Alokace</h4><div class="alloc"><svg id="donut" viewBox="0 0 170 170" role="img" aria-label="Alokace portfolia"></svg><ul id="allocL"></ul></div></div>
+        <div class="dc hold"><h4>Pozice</h4><div id="holdL"></div></div>
+        <div class="dc drift"><h4>Odchylka od cíle (p.b.)</h4><div id="driftL"></div></div>
+        <div class="dc"><h4 style="display:flex;justify-content:space-between">Měsíční výnosy <span id="yr" style="color:#3ddc84"></span></h4><div class="fig" id="months" style="min-height:190px"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-rb" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-rb">Rebalance: klikni BUY a SELL</h2><p>Žlutá čárka je cíl. Doporučené pořadí je nejdřív SELL, pak BUY, ale vyzkoušet můžeš obojí.</p></div>
+    <div class="rb reveal">
+      <div class="help"><span>&lt;HELP&gt; pro vysvětlení.</span><span>REBAL</span></div>
+      <div class="hd"><div><h3>PORTFOLIO REBALANCE</h3><small id="rbSub"></small></div><div class="md"><small>MAX DRIFT</small><strong id="md">–</strong></div></div>
+      <div class="scroll"><div class="rbt"><div class="rbr h"><span>TICKER</span><span>VÁHA</span><span>CÍL</span><span>DRIFT</span><span>AKCE</span><span>OBCHOD</span></div><div id="rbRows"></div></div></div>
+      <div class="blot"><small>ORDER BLOTTER</small><div id="blot"></div></div>
+      <div class="sums"><div id="sumB"><span>✓ KOUPENO <small id="nB"></small></span><b id="vB">$0</b></div><div id="sumS"><span>✓ PRODÁNO <small id="nS"></small></span><b id="vS">$0</b></div></div>
+      <div class="btnrow"><button class="bb" type="button" id="bBuy">BUY</button><button class="bb s" type="button" id="bSell">SELL</button></div>
+      <div class="rbfoot"><span id="rbNote">Obchody na celé kusy, ceny z tabulky výš.</span><button type="button" id="rbReset">↺ Znovu</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-pr" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-pr">Návrh pro klienta</h2><p>Stejná struktura, jakou vrátí AI agent: obchody se zdůvodněním, metriky před a po, kontrola omezení a pořadí příkazů.</p></div>
+    <div class="prop">
+      <div class="pp"><table><thead><tr><th>Metrika</th><th>Před</th><th>Po</th></tr></thead><tbody id="ppRows"></tbody></table>
+        <div class="rat" id="rat"></div></div>
+      <div><pre class="json" id="json"></pre><button class="btn small" type="button" id="copyJ" style="margin-top:10px">Kopírovat JSON</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-ag" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-ag">Spusť to sám v AI agentovi</h2><p>Dej agentovi portfolio v Excelu nebo JSON, vlož prompt a napiš svoje omezení.</p></div>
+    <div class="agent">
+      <div class="win"><div class="win-bar"><i></i><i></i><i></i><span class="t">fin-agent — student@mbp: ~/portfolio-rebalancer</span></div><div class="term" id="ag"></div>
+        <div style="padding:0 20px 18px"><button class="btn small ghost" style="color:#e6e6e6" id="replay" type="button">↻ Přehrát znovu</button></div></div>
+      <article class="pcard"><header><span>PDF</span><span>rebalance_prompt.pdf</span></header><div class="body">
+        <h3>Conversational Portfolio Rebalancer</h3><div class="tag">PROMPT</div>
+        <div class="ptxt" id="ptext">Pracuješ jako asistent pro rebalancování portfolia ve správcovské firmě s fiduciární povinností. Dostaneš:
+(1) JSON se současným portfoliem: pozice, váhy, sektorové a faktorové expozice a rizikové metriky,
+(2) JSON s tržními daty: aktuální ceny, bety a 90denní korelace,
+(3) cíl nebo omezení klienta napsané běžnou řečí.
+Vrať kompletní návrh rebalance jako JSON:
+• proposed_trades: u každého obchodu ticker, action (BUY/SELL), share_count, notional_usd, percent_of_portfolio_delta a jedna věta zdůvodnění
+• pre_post_metrics: expected_return, volatility, sharpe_ratio, sortino_ratio, max_drawdown_estimate, tracking_error_vs_benchmark, beta a concentration_risk (podíl 5 největších pozic), vždy před a po
+• sector_exposures_pre_post: včetně rozdílu proti benchmarku
+• factor_exposures: náklon na growth, value, momentum, quality, low-vol a size před a po
+• tax_impact_estimate: realizované zisky a ztráty po lotech, pokud dostaneš nákupní ceny, a upozornění na riziko wash-sale
+• constraint_compliance_check: u každého omezení klienta ověř, že je splněné, a uveď, jakou má rezervu
+• execution_notes: pořadí příkazů, málo likvidní tituly a doporučený typ příkazu u každého obchodu
+• one_paragraph_rationale: vysvětlení, které bys poslal klientovi
+Pokud nějaké omezení nejde matematicky splnit, nevnucuj špatný obchod a vrať constraint_relaxation_proposal.</div>
+        <button class="btn" type="button" id="copyP">Kopírovat prompt</button></div></article>
+    </div>
+    <div class="cv">
+      <article><h3>Do životopisu</h3><p id="cvCz"></p><button class="btn small ghost" type="button" data-copy="cvCz">Kopírovat</button></article>
+      <article><h3>Resume bullet (EN)</h3><p id="cvEn"></p><button class="btn small ghost" type="button" data-copy="cvEn">Kopírovat</button></article>
+    </div>
+    <p class="note">Odrážky se přepočítají podle portfolia výš. Do CV napiš jen to, co tvůj nástroj opravdu umí.</p>
+  </div>
+</section>
+</main>
+<footer class="foot">Ukázkové ceny a simulovaný vývoj · nejde o investiční doporučení · <a href="fraud.html">Další projekt: Fraud Detector →</a></footer>
+<script>{
+/*@JS@*/
+const KNOWN={VOO:[541.25,.82,'us','Vanguard S&P 500 ETF'],VXUS:[67.95,-.31,'intl','Vanguard Total Intl Stock'],BND:[72.77,.12,'bond','Vanguard Total Bond Market'],GLD:[244.61,1.04,'gold','SPDR Gold Shares'],
+  CASH:[1,0,'cash','Hotovost a ekvivalenty'],SPY:[597.1,.8,'us','SPDR S&P 500 ETF'],VTI:[290.4,.75,'us','Vanguard Total Stock Market'],QQQ:[512.3,1.1,'tech','Invesco QQQ Trust'],AGG:[98.1,.1,'bond','iShares Core US Aggregate'],
+  TLT:[91.5,.3,'lbond','iShares 20+ Year Treasury'],VEA:[52.4,-.2,'intl','Vanguard Developed Markets'],IEMG:[57.2,-.4,'em','iShares Core MSCI EM'],IAU:[50.1,1.0,'gold','iShares Gold Trust'],VWCE:[132.4,.5,'intl','Vanguard FTSE All-World']};
+const CLS={us:[7,16,'americké akcie'],tech:[8,21,'technologické akcie'],intl:[6.5,17,'zahraniční akcie'],em:[7,21,'akcie rozvíjejících se trhů'],bond:[4.3,6,'dluhopisy'],lbond:[4.5,13,'dlouhé dluhopisy'],gold:[4,15,'zlato'],cash:[3.5,.5,'hotovost'],eq:[7,20,'akcie']};
+const EQ=['us','tech','intl','em','eq'],ET={'us|tech':.9,'us|intl':.85,'us|em':.75,'us|eq':.8,'tech|intl':.78,'tech|em':.7,'tech|eq':.8,'intl|em':.85,'intl|eq':.8,'em|eq':.75};
+function corr(a,b,same){if(a==='cash'||b==='cash')return same?1:0;if(same)return 1;if(a===b)return .95;const k=[a,b].sort().join('|');
+  if(EQ.includes(a)&&EQ.includes(b))return ET[[a,b].join('|')]??ET[[b,a].join('|')]??.8;
+  const B=['bond','lbond'];if(B.includes(a)&&B.includes(b))return .85;
+  if((EQ.includes(a)&&b==='bond')||(EQ.includes(b)&&a==='bond'))return .1;if((EQ.includes(a)&&b==='lbond')||(EQ.includes(b)&&a==='lbond'))return -.05;
+  if(a==='gold'||b==='gold'){const o=a==='gold'?b:a;return B.includes(o)?.25:.05}return 0}
+const COLORS=['#8b6cff','#5cc8ff','#c7f45a','#f5a524','#6b6b75','#ff7eb6','#4fd1c5','#f97316','#e879f9'];
+let V=248630,rows=[],filled={BUY:false,SELL:false};
+const mk=(t,w,g,p)=>{const k=KNOWN[t]||[100,0,'eq',t+' (neznámý ticker, uprav cenu)'];return{t,w,g,p:p??k[0],c:k[1],cls:k[2],n:k[3]}};
+function setDefault(){rows=[mk('VOO',52,40),mk('VXUS',9.5,15),mk('BND',18,30),mk('GLD',12.5,10),mk('CASH',8,5)];V=248630}
+
+/* ---- parser ---- */
+function num(s){s=String(s).trim().replace(/\s/g,'');if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))return+s.replace(/,/g,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))return+s.replace(/\./g,'').replace(',','.');return+s.replace(',','.')}
+const tk=w=>{const l=w.toLowerCase();if(/^(hotovost|cash|peněz|penězích|hotovosti)/.test(l))return'CASH';if(/^[A-Z]{2,5}$/.test(w)&&!['USD','CZK','EUR','ETF'].includes(w))return w;return null};
+function pairs(s){const out={};let m;const re=/(\d+(?:[.,]\d+)?)\s*%\s*(?:(?:ve|v|in|do|of|na|za|z)\s+)?([A-Za-zÁ-ž]{2,14})/g;while(m=re.exec(s)){const k=tk(m[2]);if(k&&out[k]==null)out[k]=num(m[1])}
+  const re2=/\b([A-Z]{2,5})\b\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%/g;while(m=re2.exec(s)){const k=tk(m[1]);if(k&&out[k]==null)out[k]=num(m[2])}return out}
+function parse(txt){
+  const T=txt.replace(/ /g,' '),cut=T.search(/\b(cíl\w*|target\w*|chci mít|should be|goal)\b/i),cur=cut>=0?T.slice(0,cut):T,tg=cut>=0?T.slice(cut):'';
+  let nv=null;const mv=T.match(/\$\s?(\d[\d,. ]*\d)\s?(k|tis|m|mil)?\b|(\d[\d,. ]*\d)\s?(k|tis|m|mil)?\s?(usd|dolar\w*|\$)/i);
+  if(mv){nv=num(mv[1]||mv[3]);const u=(mv[2]||mv[4]||'').toLowerCase();if(u==='k'||u==='tis')nv*=1e3;if(u==='m'||u==='mil')nv*=1e6}
+  let c=pairs(cur);const amt={};let m;const re3=/\$\s?(\d[\d,. ]*\d)\s*(?:(?:ve|v|in|do)\s+)?([A-Z]{2,5}\b|hotovost\w*|cash)/gi;while(m=re3.exec(cur)){const k=tk(m[2]);if(k)amt[k]=num(m[1])}
+  if(!Object.keys(c).length&&Object.keys(amt).length){const s=Object.values(amt).reduce((a,b)=>a+b,0);for(const k in amt)c[k]=Math.round(amt[k]/s*10000)/100;nv=s}
+  if(!Object.keys(c).length)return{err:'Nenašel jsem žádné pozice. Napiš třeba „52 % ve VOO“ nebo „$129,288 ve VOO“.'};
+  const g=pairs(tg),keys=[...new Set([...Object.keys(c),...Object.keys(g)])];
+  return{V:nv,rows:keys.map(k=>mk(k,c[k]??0,tg?(g[k]??0):(c[k]??0))),noT:!tg}}
+
+/* ---- math ---- */
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function metrics(ws){const W=ws.map(w=>w/100),n=rows.length;let er=0,va=0,beta=0,te=0;
+  rows.forEach((r,i)=>{const [ri,vi]=CLS[r.cls];er+=W[i]*ri;beta+=W[i]*corr(r.cls,'us')*vi/16;
+    rows.forEach((q,j)=>{va+=W[i]*W[j]*vi*CLS[q.cls][1]*corr(r.cls,q.cls,i===j)})});
+  const d=rows.map((r,i)=>W[i]-(r.cls==='us'&&i===rows.findIndex(x=>x.cls==='us')?1:0));
+  rows.forEach((r,i)=>rows.forEach((q,j)=>{te+=d[i]*d[j]*CLS[r.cls][1]*CLS[q.cls][1]*corr(r.cls,q.cls,i===j)}));
+  if(!rows.some(r=>r.cls==='us'))te=NaN;
+  const vol=Math.sqrt(Math.max(va,0)),top=[...W].sort((a,b)=>b-a);
+  return{er,vol,sh:(er-3.5)/(vol||1),so:(er-3.5)/((vol||1)*.7),worst:er-2.33*vol,beta,te:Math.sqrt(Math.max(te,0)),top5:sum(top.slice(0,5))*100,top1:top[0]*100}}
+function plan(){const tr=rows.map(r=>{const v=V*r.w/100,tv=V*r.g/100,diff=tv-v;let side=r.t==='CASH'?'FUND':Math.abs(diff)<V*.0025?'HOLD':diff>0?'BUY':'SELL';
+    const sh=side==='BUY'||side==='SELL'?Math.round(Math.abs(diff)/r.p):0;return{...r,v,tv,diff,side,sh,not:sh*r.p}});
+  const buys=tr.filter(x=>x.side==='BUY'),sells=tr.filter(x=>x.side==='SELL');const cb=sum(buys.map(x=>x.not)),cs=sum(sells.map(x=>x.not));
+  tr.filter(x=>x.side==='FUND').forEach(x=>{x.not=Math.abs(cs-cb);x.cashDelta=cs-cb});return{tr,buys,sells,cb,cs}}
+function weightsNow(P){const out=P.tr.map(x=>x.v);P.tr.forEach((x,i)=>{if(x.side==='BUY'&&filled.BUY)out[i]+=x.not;if(x.side==='SELL'&&filled.SELL)out[i]-=x.not});
+  const ci=P.tr.findIndex(x=>x.t==='CASH');if(ci>=0)out[ci]+=(filled.SELL?P.cs:0)-(filled.BUY?P.cb:0);return out.map(v=>v/V*100)}
+
+/* ---- render: PORT ---- */
+const dayPct=()=>sum(rows.map(r=>r.w/100*r.c));
+function renderPort(){const m=metrics(rows.map(r=>r.w));$('#pV').textContent=usd(V);const d=dayPct(),pd=$('#pD');pd.textContent=sgn(d,2,'%');pd.style.color=d>=0?'#3ddc84':'#ff4d6d';$('#pS').textContent=nf(m.vol,1)+'%';
+  $('#ptab').innerHTML='<div class="r h"><span>TICKER</span><span>CENA</span><span>ZMĚNA</span><span>VÁHA</span></div>'+rows.map(r=>`<div class="r"><b>${esc(r.t)}</b><span>${r.t==='CASH'?'—':nf(r.p,2)}</span><span style="color:${r.c>=0?'#3ddc84':'#ff4d6d'}">${sgn(r.c,2,'%')}</span><span class="wb"><i style="width:${clamp(r.w,0,100)*1.15}%;max-width:62%"></i>${nf(r.w,1)}%</span></div>`).join('');drawCandles()}
+const cEl=$('#candles');
+const drawCandles=fig(cEl,(W,H)=>{const R=rng(42),n=W<520?40:70,o=[];let p=112;for(let i=0;i<n;i++){const op=p,cl=op+(R()-.48+dayPct()*.02)*2.6;o.push([op,Math.max(op,cl)+R()*1.1,Math.min(op,cl)-R()*1.1,cl]);p=cl}
+  const lo=Math.min(...o.map(x=>x[2])),hi=Math.max(...o.map(x=>x[1])),y=v=>8+(H-16)*(1-(v-lo)/(hi-lo)),cw=(W-70)/n;
+  const ma=o.map((_,i)=>{const s=o.slice(Math.max(0,i-9),i+1);return[i*cw+cw/2,y(sum(s.map(x=>x[3]))/s.length)]});
+  const g=[.2,.4,.6,.8].map(f=>`<line x1="0" x2="${W}" y1="${H*f}" y2="${H*f}" stroke="#1c1f45"/>`).join('');
+  const last=o.at(-1)[3];cEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}`+o.map((c,i)=>{const up=c[3]>=c[0],col=up?'#3ddc84':'#ff4d6d',x=i*cw+cw/2;
+    return`<line x1="${x}" x2="${x}" y1="${y(c[1])}" y2="${y(c[2])}" stroke="${col}"/><rect x="${x-cw*.32}" y="${y(Math.max(c[0],c[3]))}" width="${cw*.64}" height="${Math.max(1,Math.abs(y(c[0])-y(c[3])))}" fill="${col}"/>`}).join('')+
+   `<path d="${smooth(ma)}" fill="none" stroke="#f5a524" stroke-width="1.6"/><rect x="${W-66}" y="${y(last)-10}" width="64" height="20" fill="#f5a524"/><text x="${W-34}" y="${y(last)+4}" font-size="12" font-family="JetBrains Mono,monospace" text-anchor="middle" fill="#111">${nf(last,2)}</text></svg>`});
+
+/* ---- render: dashboard ---- */
+let range='1Y';const RN={'1D':[78,1/252/78,'1D'],'1W':[35,1/252/7,'1W'],'1M':[22,1/252,'1M'],'3M':[64,1/252,'3M'],'1Y':[52,1/52,'1Y'],'ALL':[60,1/12,'ALL']};
+function series(r){const [n,dt]=RN[r],m=metrics(rows.map(x=>x.w)),R=rng(r.length*131+7),mu=m.er/100,sg=m.vol/100;let a=[V],b=[1];
+  for(let i=1;i<n;i++){const z=(R()+R()+R()-1.5)*2,z2=(R()+R()+R()-1.5)*2;a.unshift(a[0]/Math.exp((mu-sg*sg/2)*dt+sg*Math.sqrt(dt)*z));b.unshift(b[0]/Math.exp((.07-.0128)*dt+.16*Math.sqrt(dt)*(.7*z+.71*z2)))}
+  b=b.map(v=>v/b[0]*a[0]);return{a,b}}
+const aEl=$('#area');
+const drawArea=fig(aEl,(W,H)=>{const {a,b}=series(range),l=46,t=26,bt=22,all=[...a,...b],lo=Math.min(...all)*.995,hi=Math.max(...all)*1.005,x=i=>l+(W-l-14)*i/(a.length-1),y=v=>t+(H-t-bt)*(1-(v-lo)/(hi-lo));
+  const pa=a.map((v,i)=>[x(i),y(v)]),pb=b.map((v,i)=>[x(i),y(v)]);let g='';for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#23232a"/><text x="${l-8}" y="${y(v)+4}" font-size="11" fill="#77777f" text-anchor="end">${v>=1e6?nf(v/1e6,2)+'M':nf(v/1e3,0)+'k'}</text>`}
+  const lab=range==='1Y'?['Pro','Úno','Dub','Čvn','Srp','Říj']:range==='ALL'?['2022','2023','2024','2025','2026']:[];const lx=lab.map((s,i)=>`<text x="${l+(W-l-14)*(i+.3)/lab.length}" y="${H-4}" font-size="11" fill="#77777f">${s}</text>`).join('');
+  const e=pa.at(-1);aEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="Plus Jakarta Sans,sans-serif"><defs><linearGradient id="ag2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8b6cff" stop-opacity=".45"/><stop offset="1" stop-color="#8b6cff" stop-opacity="0"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="3"/></filter></defs>${g}${lx}
+   <path d="${line(pa)}L${e[0]},${H-bt}L${l},${H-bt}Z" fill="url(#ag2)"/><path d="${line(pb)}" fill="none" stroke="#9a9aa4" stroke-width="1.5" stroke-dasharray="4 4"/>
+   <path d="${line(pa)}" fill="none" stroke="#8b6cff" stroke-width="5" opacity=".35" filter="url(#gl)"/><path d="${line(pa)}" fill="none" stroke="#9d84ff" stroke-width="2.4"/><circle cx="${e[0]}" cy="${e[1]}" r="5" fill="#d4ff3d"/>
+   <rect x="${Math.min(e[0]-62,W-128)}" y="${Math.max(0,e[1]-30)}" width="110" height="22" rx="6" fill="#23232a"/><text x="${Math.min(e[0]-7,W-73)}" y="${Math.max(0,e[1]-30)+15.5}" font-size="12.5" font-weight="700" fill="#d4ff3d" text-anchor="middle">${usd(a.at(-1))}</text></svg>`;
+  const y1=series('1Y').a;$('#yr').textContent=sgn((y1.at(-1)/y1[0]-1)*100,1,'% 1R')});
+$('#rng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;range=b.textContent;$$('#rng button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawArea()});
+const mEl=$('#months');
+const drawMonths=fig(mEl,(W,H)=>{const a=series('1Y').a,r=[];for(let k=0;k<12;k++){const i0=Math.round(k*51/12),i1=Math.round((k+1)*51/12);r.push((a[i1]/a[i0]-1)*100)}
+  const mx=Math.max(3,...r.map(Math.abs)),mid=(H-18)/2,bw=W/12;
+  mEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="Plus Jakarta Sans,sans-serif"><line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="#3a3a44"/>`+r.map((v,i)=>{const h=Math.abs(v)/mx*(mid-6),x=i*bw+bw*.2;
+    return`<rect x="${x}" y="${v>=0?mid-h:mid}" width="${bw*.6}" height="${Math.max(1,h)}" rx="2" fill="${v>=0?'#3ddc84':'#ff4d6d'}"><title>${sgn(v,1,'%')}</title></rect><text x="${x+bw*.3}" y="${H-3}" font-size="11" fill="#77777f" text-anchor="middle">${['P','L','Ú','B','D','K','Č','Č','S','Z','Ř','L'][i]}</text>`}).join('')+'</svg>'});
+function renderDash(P,now){const m=metrics(rows.map(r=>r.w)),mt=metrics(rows.map(r=>r.g)),d=dayPct(),a=series('1Y').a;
+  $('#dV').textContent=usd(V);$('#dChg').innerHTML=`<b>${d>=0?'▲':'▼'} ${usd(Math.abs(V*d/100))} dnes · ${sgn(d,2,'%')}</b> &nbsp; ${sgn((a.at(-1)/a[0]-1)*100,1,'%')} za rok`;
+  $('#mets').innerHTML=[['Volatilita',nf(m.vol,1)+'%',nf(mt.vol,1)+'% v cíli',''],['Nejhorší rok (odhad)',sgn(m.worst,1,'%'),sgn(mt.worst,1,'%')+' v cíli','#ff4d6d'],['Sharpe',nf(m.sh,2),nf(mt.sh,2)+' v cíli','']].map(([a,b,c,col])=>`<div><small>${a}</small><b style="color:${col||'#fff'}">${b}</b><em>${c}</em></div>`).join('');
+  const md=Math.max(...rows.map((r,i)=>Math.abs(now[i]-r.g)));let off=0,arcs='';const C=2*Math.PI*62;
+  rows.forEach((r,i)=>{const f=clamp(now[i],0,100)/100;arcs+=`<circle r="62" cx="85" cy="85" fill="none" stroke="${COLORS[i%COLORS.length]}" stroke-width="20" stroke-dasharray="${Math.max(0,f*C-2)} ${C}" stroke-dashoffset="${-off*C}" transform="rotate(-90 85 85)" style="transition:stroke-dasharray .8s"/>`;off+=f});
+  $('#donut').innerHTML=arcs+`<text x="85" y="88" text-anchor="middle" font-size="24" font-weight="800" fill="${md>1?'#ff4d6d':'#3ddc84'}" font-family="Plus Jakarta Sans,sans-serif">${nf(md,1)}%</text><text x="85" y="106" text-anchor="middle" font-size="11" fill="#a3a3ad" font-family="Plus Jakarta Sans,sans-serif">mimo cíl</text>`;
+  $('#allocL').innerHTML=rows.map((r,i)=>`<li><span><i style="background:${COLORS[i%COLORS.length]}"></i>${esc(r.t)}</span><span>${nf(now[i],1)}%</span></li>`).join('');
+  $('#holdL').innerHTML=rows.map((r,i)=>{const R=rng(r.t.charCodeAt(0)*31+r.t.length*7),pts=[];let v=10;for(let k=0;k<18;k++){v+=(R()-.5)*2+(r.c/6);pts.push(v)}const lo=Math.min(...pts),hi=Math.max(...pts)||1,sp=pts.map((q,k)=>[k*4.5,22-(q-lo)/((hi-lo)||1)*18]);
+    return`<div class="r"><div><b>${esc(r.t)}</b><small>${esc(r.n)}</small></div><svg viewBox="0 0 78 26" width="78" height="26" aria-hidden="true"><path d="${r.t==='CASH'?'M0,13L78,13':smooth(sp)}" fill="none" stroke="${r.t==='CASH'?'#77777f':r.c>=0?'#3ddc84':'#ff4d6d'}" stroke-width="1.6"/></svg><span class="v">${usd(V*now[i]/100)}</span><span class="c" style="color:${r.c>=0?'#3ddc84':'#ff4d6d'}">${sgn(r.c,2,'%')}</span></div>`}).join('');
+  const dm=Math.max(5,...rows.map((r,i)=>Math.abs(now[i]-r.g)));
+  $('#driftL').innerHTML=rows.map((r,i)=>{const d=now[i]-r.g,w=Math.abs(d)/dm*44;return`<div class="r"><span>${esc(r.t)}</span><div class="ax"><i style="background:${d>=0?'#ff4d6d':'#5cc8ff'};${d>=0?'left:50%':'right:50%'};width:${w}%;transition:width .8s"></i><em style="${d>=0?`left:calc(50% + ${w}% + 6px)`:`right:calc(50% + ${w}% + 6px)`};color:${d>=0?'#ff4d6d':'#5cc8ff'}">${sgn(d,1)}</em></div></div>`}).join('');
+  $('#today').textContent=new Date().toLocaleDateString('cs-CZ',{day:'numeric',month:'short',year:'numeric'});
+  drawArea();drawMonths()}
+
+/* ---- render: REBAL ---- */
+function renderRB(P,now,flash){const md=Math.max(...rows.map((r,i)=>Math.abs(now[i]-r.g))),mdE=$('#md');mdE.textContent=nf(md,1)+'%';mdE.style.color=md<.5?'#3ddc84':'#ff3b5c';
+  $('#rbSub').textContent=`STUDENT · ${usd(V)} · ${rows.length} POZIC`;const sc=Math.max(60,...rows.map(r=>Math.max(r.w,r.g)))*1.1;
+  $('#rbRows').innerHTML=P.tr.map((x,i)=>{const d=now[i]-x.g,done=(x.side==='BUY'&&filled.BUY)||(x.side==='SELL'&&filled.SELL)||(x.side==='FUND'&&filled.BUY&&filled.SELL);
+    const ac=done?`FILLED${x.side==='SELL'?' s':''}${flash===x.side?' flash':''}`:x.side;
+    return`<div class="rbr d"><span class="tk">${esc(x.t)}</span><span class="wb"><span class="tr"><i style="width:${clamp(now[i],0,100)/sc*100}%"></i><u style="left:${x.g/sc*100}%"></u></span><span class="w" style="color:${now[i]<0?'#ff3b5c':'#fff'}">${nf(now[i],1)}%</span></span>
+      <span class="tg">${nf(x.g,1)}%</span><span class="dr" style="color:${Math.abs(d)<.5?'#3ddc84':'#ff3b6b'}">${sgn(d,1)}</span><span class="ac ${ac}">${done?'FILLED':x.side}</span><span class="td">${x.side==='HOLD'?'—':usd(x.not)}</span></div>`}).join('');
+  $('#bBuy').disabled=filled.BUY||!P.buys.length;$('#bSell').disabled=filled.SELL||!P.sells.length;
+  $('#sumB').classList.toggle('on',filled.BUY);$('#sumS').classList.toggle('on',filled.SELL);
+  $('#vB').textContent=usd(filled.BUY?P.cb:0);$('#vS').textContent=usd(filled.SELL?P.cs:0);$('#nB').textContent=P.buys.length+' PŘÍK.';$('#nS').textContent=P.sells.length+' PŘÍK.'}
+function exec(side){const P=plan();if(filled[side])return;filled[side]=true;const list=side==='BUY'?P.buys:P.sells,bl=$('#blot');
+  list.forEach((x,k)=>setTimeout(()=>{const d=document.createElement('div');d.className='bl'+(side==='SELL'?' s':'');d.innerHTML=`<span class="sd">${side}</span><span>${x.sh}</span><span>${esc(x.t)}</span><span>${usd(x.not)}</span><span class="st">FILLED</span>`;bl.appendChild(d)},reduce?0:k*180));
+  const cash=P.tr.find(x=>x.t==='CASH'),cv=(cash?cash.v:0)+(filled.SELL?P.cs:0)-(filled.BUY?P.cb:0);
+  if(cv<-1){const d=document.createElement('div');d.className='bl m';d.innerHTML=`<span class="sd" style="color:#f5b82e">MARGIN</span><span></span><span>CASH</span><span>${usd(cv)}</span><span class="st" style="color:#f5b82e">T+1</span>`;setTimeout(()=>bl.appendChild(d),reduce?0:list.length*180);$('#rbNote').textContent='Nákupy proběhly dřív než prodeje, hotovost je dočasně záporná. Proveď SELL.'}
+  else if(filled.BUY&&filled.SELL)$('#rbNote').textContent='Hotovo. Portfolio je zpátky na cílových vahách (zbytek je zaokrouhlení na celé kusy).';
+  renderRB(P,weightsNow(P),side);renderDash(P,weightsNow(P));setTimeout(()=>renderRB(P,weightsNow(P)),900)}
+$('#bBuy').addEventListener('click',()=>exec('BUY'));$('#bSell').addEventListener('click',()=>exec('SELL'));
+$('#rbReset').addEventListener('click',()=>{filled={BUY:false,SELL:false};$('#blot').innerHTML='';$('#rbNote').textContent='Obchody na celé kusy, ceny z tabulky výš.';renderAll(false)});
+
+/* ---- proposal ---- */
+function renderProp(P){const a=metrics(rows.map(r=>r.w)),b=metrics(rows.map(r=>r.g)),lower=['vol','worst','te','top1','top5','beta'];
+  const R=[['Očekávaný výnos','er','%',1],['Volatilita','vol','%',1],['Sharpe ratio','sh','',2],['Sortino ratio (přibližně)','so','',2],['Nejhorší rok (odhad 99 %)','worst','%',1],['Beta vůči S&P 500','beta','',2],['Tracking error vs S&P 500','te','%',1],['Největší pozice','top1','%',1]];
+  $('#ppRows').innerHTML=R.map(([n,k,u,d])=>{const x=a[k],y=b[k],better=k==='worst'?y>x:lower.includes(k)?y<x:y>x,eq=Math.abs(x-y)<10**-d/2;
+    return`<tr><td>${n}</td><td>${isNaN(x)?'—':nf(x,d)+u}</td><td class="${eq||isNaN(y)?'':better?'better':'worse'}">${isNaN(y)?'—':nf(y,d)+u}</td></tr>`}).join('');
+  const mi=rows.reduce((m,r,i)=>Math.abs(r.w-r.g)>Math.abs(rows[m].w-rows[m].g)?i:m,0),sumG=sum(rows.map(r=>r.g)),cash=P.tr.find(x=>x.t==='CASH'),cashAfter=(cash?cash.v:0)+P.cs-P.cb;
+  const nm=l=>l.map(x=>`${x.sh} ks ${x.t}`).join(', ')||'nic';
+  $('#rat').textContent=`Portfolio se od cíle nejvíc odchýlilo u ${rows[mi].t} (${sgn(rows[mi].w-rows[mi].g,1)} p.b.). Navrhuji prodat ${nm(P.sells)} za ${usd(P.cs)} a koupit ${nm(P.buys)} za ${usd(P.cb)}; rozdíl ${usd(Math.abs(P.cs-P.cb))} ${P.cs>=P.cb?'zůstane v hotovosti':'pokryje hotovost'}. Odhadovaná volatilita se změní z ${nf(a.vol,1)} % na ${nf(b.vol,1)} % a Sharpe z ${nf(a.sh,2)} na ${nf(b.sh,2)}. Nejdřív prodeje, pak nákupy, u ETF limitními příkazy blízko střední ceny.`;
+  const rat=x=>{const d=Math.abs(x.w-x.g).toFixed(1),c=CLS[x.cls][2];return x.side==='SELL'?`${x.t} je ${d} p.b. nad cílem; prodejem vrátíš ${c} na ${x.g} %.`:`${x.t} je ${d} p.b. pod cílem; nákupem doplníš ${c} na ${x.g} %.`};
+  const r2=v=>Math.round(v*100)/100;
+  const o={proposed_trades:[...P.sells,...P.buys].map(x=>({ticker:x.t,action:x.side,share_count:x.sh,notional_usd:r2(x.not),percent_of_portfolio_delta:r2((x.side==='SELL'?-1:1)*x.not/V*100),rationale:rat(x)})),
+    pre_post_metrics:Object.fromEntries([['expected_return_pct','er'],['volatility_pct','vol'],['sharpe_ratio','sh'],['sortino_ratio','so'],['max_drawdown_estimate_pct','worst'],['tracking_error_vs_benchmark_pct','te'],['beta','beta'],['concentration_risk_top5_pct','top5']].map(([k,m])=>[k,{pre:r2(a[m]),post:r2(b[m])}])),
+    tax_impact_estimate:'Bez nákupních cen nelze spočítat. U prodejů se ztrátou hlídej wash-sale (nákup stejného titulu 30 dní před a po).',
+    constraint_compliance_check:{targets_sum_to_100:{ok:Math.abs(sumG-100)<.51,value:r2(sumG)},cash_after_trades_non_negative:{ok:cashAfter>=-1,buffer_usd:r2(cashAfter)},max_residual_drift_pct:r2(Math.max(...rows.map((r,i)=>Math.abs(weightsAfterAll(P)[i]-r.g))))},
+    execution_notes:{sequence:'Nejdřív SELL, pak BUY, aby nákupy kryla hotovost z prodejů.',order_type:'Limitní příkaz blízko střední ceny (ETF s vysokou likviditou).',liquidity_flags:P.tr.filter(x=>!KNOWN[x.t]).map(x=>x.t)},
+    one_paragraph_rationale:$('#rat').textContent};
+  const js=JSON.stringify(o,null,2);$('#json').innerHTML=esc(js).replace(/(&quot;[\w]+&quot;)(\s*:)/g,'<span class="k">$1</span>$2').replace(/(:\s*)(&quot;.*?&quot;)/g,'$1<span class="s">$2</span>').replace(/(:\s*)(-?\d+\.?\d*)/g,'$1<span class="n">$2</span>');$('#json').dataset.raw=js;
+  const n=rows.length;$('#cvCz').textContent=`Navrhl jsem konverzačního asistenta pro rebalancování portfolia napojeného na AI API: z popisu v běžné řeči sestaví ${n} pozic, spočítá drift, přesné obchody na celé kusy a metriky rizika před a po (volatilita ${nf(a.vol,1)} % → ${nf(b.vol,1)} %, Sharpe ${nf(a.sh,2)} → ${nf(b.sh,2)}) včetně kontroly omezení a zdůvodnění pro klienta.`;
+  $('#cvEn').textContent=`Designed a conversational portfolio-rebalancing assistant on an LLM API that turns a plain-language portfolio description into ${n} positions, computes drift and whole-share trades, and reports pre/post risk metrics (volatility ${nf(a.vol,1)}% → ${nf(b.vol,1)}%, Sharpe ${nf(a.sh,2)} → ${nf(b.sh,2)}) with constraint checks and a client-ready rationale.`}
+function weightsAfterAll(P){const f=filled;filled={BUY:true,SELL:true};const w=weightsNow(P);filled=f;return w}
+
+/* ---- editor ---- */
+function renderEd(){$('#edRows').innerHTML=rows.map((r,i)=>`<tr data-i="${i}"><td><input aria-label="Ticker" data-k="t" value="${esc(r.t)}" maxlength="5"></td><td><input aria-label="Cena" data-k="p" type="number" step="0.01" min="0.01" value="${r.p}" ${r.t==='CASH'?'disabled':''}></td>
+  <td><input aria-label="Současná váha" data-k="w" type="number" step="0.1" min="0" value="${r.w}"></td><td><input aria-label="Cílová váha" data-k="g" type="number" step="0.1" min="0" value="${r.g}"></td><td><button class="x" type="button" aria-label="Odebrat ${esc(r.t)}">×</button></td></tr>`).join('');
+  $('#totV').value=Math.round(V);sums()}
+function sums(){const a=sum(rows.map(r=>r.w)),b=sum(rows.map(r=>r.g)),ok=Math.abs(a-100)<.51&&Math.abs(b-100)<.51;$('#sums').innerHTML=`Teď ${nf(a,1)} % · cíl ${nf(b,1)} % <span class="${ok?'ok':'warn'}">${ok?'✓ sedí':'součty musí dát 100 %'}</span>`;return ok}
+$('#edRows').addEventListener('change',e=>{const inp=e.target,tr=inp.closest('tr');if(!tr)return;const r=rows[+tr.dataset.i],k=inp.dataset.k;
+  if(k==='t'){const t=inp.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,5)||'NEW';const n=mk(t,r.w,r.g);Object.assign(r,n)}else r[k]=Math.max(0,+inp.value||0);if(k==='p'&&r.p<=0)r.p=.01;renderAll(true)});
+$('#edRows').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b||rows.length<2)return;rows.splice(+b.closest('tr').dataset.i,1);renderAll(true)});
+$('#addPos').addEventListener('click',()=>{rows.push(mk('NEW',0,0,100));renderAll(true)});
+$('#totV').addEventListener('change',e=>{V=Math.max(1,+e.target.value||V);renderAll(true)});
+$('#chatF').addEventListener('submit',e=>{e.preventDefault();const r=parse($('#say').value),out=$('#parsed');if(r.err){out.innerHTML=`<span class="warn">${r.err}</span>`;return}
+  rows=r.rows;if(r.V)V=r.V;const a=sum(rows.map(x=>x.w)),b=sum(rows.map(x=>x.g));
+  out.innerHTML=`Rozumím: ${usd(V)}, ${rows.length} pozic (${rows.map(x=>esc(x.t)).join(', ')}).${r.noT?' <span class="warn">Nenašel jsem cílové váhy, nech je stejné nebo je doplň v tabulce.</span>':''}${Math.abs(a-100)>.51||Math.abs(b-100)>.51?' <span class="warn">Součty nedávají 100 %, oprav je v tabulce.</span>':''}${rows.some(x=>!KNOWN[x.t])?' Neznámé tickery mají cenu 100 $, uprav ji.':''}`;
+  renderAll(true);$('#h-rb').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+$('#ex2').addEventListener('click',()=>{$('#say').value='Mám $85,000: $40,000 v QQQ, $20,000 ve VEA, $15,000 v AGG, $6,000 v IAU a $4,000 v hotovosti. Cíl: 35 % QQQ, 25 % VEA, 30 % AGG, 5 % IAU a 5 % hotovost.';$('#say').focus()});
+$('#copyJ').addEventListener('click',e=>copyText(e.currentTarget,$('#json').dataset.raw||''));
+$('#copyP').addEventListener('click',e=>copyText(e.currentTarget,$('#ptext').textContent));
+$$('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyText(b,$('#'+b.dataset.copy).textContent)));
+
+function renderAll(reset){if(reset){filled={BUY:false,SELL:false};$('#blot').innerHTML='';$('#rbNote').textContent='Obchody na celé kusy, ceny z tabulky výš.'}
+  const P=plan(),now=weightsNow(P);renderEd();renderPort();renderDash(P,now);renderRB(P,now);renderProp(P)}
+setDefault();renderAll(true);
+
+const P0=plan();
+const replay=agentRun($('#ag'),{box:{hello:'Vítej zpět!',meta:'projekt 2 · portfolio',path:'~/portfolio-rebalancer',
+  activity:[['3 min','Uloženy poznámky k portfoliu'],['1 den','Přidán loader cen']],news:['/agents pro subagenty','ctrl+b pro běh na pozadí']},
+  prompt:'Mám $248,630: 52 % VOO, 9.5 % VXUS, 18 % BND, 12.5 % GLD a 8 % hotovost. Cíl je 40/15/30/10/5. Řekni mi přesně, co koupit a prodat, a dej mi PDF.',
+  steps:[{t:'Čtu portfolio — 5 pozic, $248,630'},{t:'Porovnávám současné váhy s cílem',bar:['5/5',' max drift 12.0 p.b. (VOO, BND)']},
+    {t:'Počítám obchody na celé kusy',sub:`prodej ${P0.sells.map(x=>x.sh+' '+x.t).join(', ')} · nákup ${P0.buys.map(x=>x.sh+' '+x.t).join(', ')}`},{t:'Write(<u>rebalance_plan.pdf</u>)',sub:'1 strana · obchody, grafy, riziko, poznámky'}]});
+$('#replay').addEventListener('click',replay);
+wakeRobots();setupReveal();
+}</script>
+</body></html>

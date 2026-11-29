@@ -1,0 +1,410 @@
+<!DOCTYPE html><html lang="cs"><head><!--@HEAD:Fraud Detector@-->
+.app{background:#000;color:#ddd;font-family:var(--sans)}
+.app .win-bar .t{background:#151515;border-radius:6px;padding:3px 10px;left:50%;right:auto;transform:translateX(-50%);max-width:60%}
+.anom{padding:12px clamp(8px,2vw,18px) 14px}
+.anom .fig{min-height:clamp(260px,34vw,400px)}
+.ctrl{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:10px 6px 2px;font-size:14px;color:#cfcfd4}
+.ctrl input[type=range]{width:min(260px,60vw);accent-color:#fca636;min-height:32px}
+.ctrl b{color:#f0f921;font-family:var(--mono)}
+.ctrl button{background:#1b1b1f;color:#eee;border:1px solid #333;border-radius:8px;min-height:40px;padding:0 14px;font-weight:600}
+/* reported vs reality */
+.rvr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.rvr{grid-template-columns:1fr}}
+.hl-card{background:#fff;color:#151515;border-radius:14px;padding:22px 24px;box-shadow:0 30px 60px -30px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.06)}
+.hl-card.dk{background:#121214;color:#eee}
+.hl-card .co{display:flex;align-items:center;gap:12px}.hl-card .lg{width:40px;height:40px;border-radius:9px;background:#151515;color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+.hl-card.dk .lg{background:#fff;color:#151515}
+.hl-card .co b{font-size:21px}.hl-card .co span:last-child{margin-left:auto;font:700 11px var(--mono);letter-spacing:.16em;color:#b0123a}
+.hl-card.dk .co span:last-child{color:#3ddc84}
+.hl-card h3{margin:16px 0 0;font-size:22px;letter-spacing:-.01em}.hl-card .y{font-size:13px;color:#888;margin-bottom:10px}
+.hl-card table{width:100%;border-collapse:collapse}
+.hl-card th{font:500 11px var(--mono);color:#999;text-align:right;padding:6px 0;border-bottom:2px solid currentColor;letter-spacing:.1em}
+.hl-card td{padding:11px 0;border-bottom:1px solid #eee;font-size:16px}.hl-card.dk td{border-color:#26262a}
+.hl-card td.n{text-align:right;font-size:clamp(18px,2.4vw,24px);font-weight:600;font-variant-numeric:tabular-nums;width:22%}
+.hl-card tr.fake td.n:last-child{position:relative}
+.hl-card tr.fake td.n:last-child span{background:#fde2e8;outline:2px solid #b0123a;border-radius:4px;padding:0 6px}
+.fk{display:block;font:700 11px var(--mono);letter-spacing:.14em;color:#b0123a;text-align:right;margin-top:4px}
+.hl-card .foot{font:11px var(--mono);color:#999;margin-top:10px;letter-spacing:.08em}
+.hl-card .neg{color:#ff4d6d}.hl-card .pos{color:#3ddc84}
+/* ledger */
+.xl2 .fbar{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid #dcdcdc;background:#fafafa;font-size:13px;color:#151515;flex-wrap:wrap}
+.xl2 .nb{width:64px;border:1px solid #d0d0d0;background:#fff;padding:3px 6px;font-family:var(--mono)}
+.xl2 .fx{font-family:var(--mono)}.xl2 .fnote{color:#b0123a;font-weight:600;font-size:13px;flex-basis:100%}
+.lwrap{position:relative;overflow-x:auto;background:#fff}
+.ledger{border-collapse:collapse;min-width:720px;width:100%;color:#151515;font-size:15px}
+.ledger th{background:#f3f3f3;color:#6b6b6b;font-weight:500;font-size:12px;border:1px solid #e1e1e1;padding:6px 8px}
+.ledger td{border:1px solid #ececec;padding:0;height:40px}
+.ledger td.rn{background:#f3f3f3;color:#6b6b6b;font-size:12px;text-align:center;width:36px}
+.ledger td.lab{padding:0 12px;font-weight:500;white-space:nowrap}
+.ledger tr.hd td{font-weight:700;height:44px}.ledger tr.hd td.y{text-align:right;padding:0 12px}
+.ledger input{border:0;background:transparent;width:100%;height:100%;text-align:right;font:15px var(--sans);font-variant-numeric:tabular-nums;padding:0 12px;min-height:40px;color:#151515;border-radius:0}
+.ledger input:focus{outline:2px solid #1d7a3b;outline-offset:-2px}
+.ledger td.cmp{background:#f8f8f6}.ledger td.cmp span{display:block;text-align:right;padding:0 12px;color:#555;font-variant-numeric:tabular-nums}
+.ledger td.flag{background:#fde2e8;position:relative}.ledger td.flag::after{content:"";position:absolute;right:0;top:0;border:6px solid transparent;border-top-color:#b0123a;border-right-color:#b0123a}
+.lens{position:absolute;width:170px;height:170px;border-radius:50%;overflow:hidden;pointer-events:none;display:none;z-index:5;background:#fff;
+  box-shadow:0 0 0 7px #c9ccd1,0 0 0 9px #8e9298,0 18px 40px rgba(0,0,0,.35),inset 0 0 30px rgba(0,0,0,.12)}
+.lens>div{position:absolute;left:0;top:0;transform-origin:0 0}
+.handle{position:absolute;width:20px;height:90px;border-radius:10px;background:linear-gradient(90deg,#2b2b2f,#6b6e74 45%,#2b2b2f);transform-origin:50% 0;transform:rotate(-40deg);display:none;pointer-events:none;z-index:4}
+/* analysis */
+.an3{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:20px;align-items:start}
+@media(max-width:920px){.an3{grid-template-columns:1fr}}
+.risk{background:#fff;color:#151515;border-radius:16px;padding:22px;box-shadow:0 0 0 1px var(--line)}
+:root[data-theme=dark] .risk{box-shadow:none}
+.risk small{font:600 12px var(--mono);letter-spacing:.16em;color:#666}
+.risk .big{font:800 clamp(80px,12vw,130px)/.95 var(--sans);letter-spacing:-.04em;color:#c8102e;font-variant-numeric:tabular-nums}
+.risk .vd{font-size:20px;font-weight:800;margin:6px 0 12px}
+.risk ul{margin:0;padding-left:18px;font-size:15px}.risk li{margin-bottom:6px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tile small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.tile b{display:block;font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tile em{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+.tile.bad b{color:#c8102e}.tile.good b{color:var(--green2)}.tile.mid b{color:#c77d10}
+.chartc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.chartc h4{margin:0 0 4px;font-size:15px}.chartc .fig{min-height:220px}
+.comp{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+.comp th{font-size:12px;color:var(--muted);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.comp td{padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.comp td:nth-child(n+2),.comp th:nth-child(n+2){text-align:right}
+.comp .hi{color:#c8102e;font-weight:700}
+/* MD&A gaps */
+.md2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+@media(max-width:920px){.md2{grid-template-columns:1fr}}
+.gaps{display:grid;gap:12px}
+.gap{background:#0f1012;color:#ddd;border-radius:14px;padding:14px 16px;font-size:14px;border-left:4px solid #c8102e}
+.gap.okc{border-left-color:#3ddc84}
+.gap header{display:flex;justify-content:space-between;gap:10px;align-items:center;font-family:var(--mono);font-size:12px;color:#9a9aa0;margin-bottom:6px}
+.gap header b{color:#fff;font-size:13px}.gap .sev{font:700 13px var(--mono);color:#ff4d6d}
+.gap q{display:block;font-style:italic;color:#f2c9d2;margin:6px 0}
+.gap dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:6px 0 0}.gap dt{color:#9a9aa0;font-family:var(--mono);font-size:12px}.gap dd{margin:0}
+.thesis{background:#151515;color:#fff;border-radius:14px;padding:16px 18px;font-size:16px;line-height:1.55}
+.thesis b{color:#ff4d6d}
+/* wirecard + report */
+.wc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:860px){.wc{grid-template-columns:1fr}}
+.paper{background:#fff;color:#151515;border-radius:14px;padding:22px 24px;box-shadow:0 30px 60px -30px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.06)}
+.paper .row1{display:flex;justify-content:space-between;font:600 12px var(--mono);letter-spacing:.14em;color:#666}
+.paper .fig{min-height:230px}
+.paper .rs{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:8px}
+.paper .rs small{font:600 12px var(--mono);letter-spacing:.2em;color:#666}
+.paper .rs strong{display:block;font:800 clamp(64px,10vw,100px)/.95 var(--sans);color:#c8102e;letter-spacing:-.04em}
+.paper .rs span{font-weight:700;font-size:19px}
+.pdfwin{background:#c9ccd3}
+.pdfwin .pg{background:#fff;color:#151515;margin:18px auto 22px;max-width:760px;padding:clamp(18px,4vw,44px);box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.pg .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:600 11.5px var(--mono);letter-spacing:.14em;color:#a3394f}
+.pg h3{margin:10px 0 4px;font-size:clamp(30px,4.6vw,44px);letter-spacing:-.025em;line-height:1.05}
+.pg .s{color:#666;margin:0 0 18px}
+.pg .k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.pg .k3 div{border:1px solid #e3e3e3;border-radius:6px;padding:10px 12px;background:#fafafa}
+.pg .k3 small{display:block;font:600 10.5px var(--mono);letter-spacing:.12em;color:#777}.pg .k3 b{font-size:28px}.pg .k3 em{display:block;font-style:normal;font-size:12px;color:#777}
+.pg h4{margin:0 0 4px;font-size:17px}
+.rank{width:100%;border-collapse:collapse;font-size:15px}
+.rank th{font:600 10.5px var(--mono);letter-spacing:.12em;color:#777;text-align:left;padding:6px 6px;border-bottom:2px solid #151515}
+.rank td{padding:10px 6px;border-bottom:1px solid #e9e9e9}.rank td:nth-child(2){font-weight:700}
+.rank .sb{display:flex;align-items:center;gap:8px}.rank .sb i{display:block;height:10px;border-radius:2px}
+.rank tr.me td{background:#fff7d6}
+@media(max-width:600px){.rank thead{display:none}.rank tr{display:grid;grid-template-columns:28px minmax(0,1fr);padding:10px 4px;border-bottom:1px solid #e9e9e9}.rank td{border:0;padding:2px 0}.rank td:nth-child(n+3){grid-column:2}}
+.pg ol{padding-left:22px;margin:8px 0 0}.pg li{margin-bottom:6px}
+@media(max-width:560px){.pg .k3{grid-template-columns:1fr}}
+</style></head><body>
+<!--@TOPBAR@-->
+<main>
+<section class="band" style="padding-bottom:20px">
+  <div class="wrap">
+    <p class="caption">Některé firmy vypadají na papíře líp, než doopravdy <span class="hl">jsou</span></p>
+    <div class="win app reveal in"><div class="win-bar" style="background:#1d1d20"><i></i><i></i><i></i><span class="t">forensic-detector.app</span></div>
+      <div class="anom"><div class="fig" id="anom" role="img" aria-label="Časová řada s vyznačenými anomáliemi"></div>
+        <div class="ctrl"><label for="thr">Citlivost (z-skóre) <b id="thrV">3.5</b></label><input id="thr" type="range" min="2" max="5" step="0.1" value="3.5"><span>Nalezeno <b id="nA">0</b> anomálií</span><button type="button" id="reseed">Nová data</button></div></div>
+    </div>
+    <div class="ptitle" style="--c:#c8102e"><h1><span>3.</span> Fraud Detector</h1><div class="sub">Forenzní detektor anomálií</div><div class="bar"></div></div>
+    <p class="lead">Projde pět let výkazů, spočítá Beneish M-Score a Altman Z-Score, porovná pohledávky s tržbami a hotovost se ziskem a najde místa, kde slova managementu nesedí s čísly. Přesně to dělají forenzní týmy Big 4.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-rvr" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-rvr">Co firma vykázala a co ukazují peněžní toky</h2><p>Halden Group PLC je smyšlená firma. Vlevo výroční zpráva, vpravo kolik hotovosti by firma měla mít podle toho, kolik peněz opravdu vydělala a půjčila si.</p></div>
+    <div class="rvr">
+      <div class="hl-card reveal"><div class="co"><span class="lg">H</span><b>Halden Group PLC</b><span>VYKÁZÁNO</span></div>
+        <h3>Konsolidované finanční ukazatele</h3><div class="y">Rok končící 31. prosince 2024 · mil. €</div>
+        <table><thead><tr><th></th><th>2023</th><th>2024</th></tr></thead><tbody id="hlA"></tbody></table><div class="foot">AUDITOVÁNO · VÝROČNÍ ZPRÁVA 2024</div></div>
+      <div class="hl-card dk reveal"><div class="co"><span class="lg">H</span><b>Halden Group PLC</b><span>REALITA</span></div>
+        <h3>Co ukazují peněžní toky</h3><div class="y">Tytéž roky · mil. € · přepočítá se z účetní knihy</div>
+        <table><thead><tr><th></th><th>2023</th><th>2024</th></tr></thead><tbody id="hlB"></tbody></table><div class="foot">CASH FLOW · NEZÁVISLÝ PŘEPOČET</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-led" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-led">Účetní kniha pod lupou</h2><p>Přepiš libovolné číslo a celý rozbor se přepočítá. Růžové buňky jsou podezřelé, klikni na ně a nahoře uvidíš proč.</p></div>
+    <div class="win light xl xl2 reveal"><div class="win-bar"><i></i><i></i><i></i><span class="t">ledger_FY24.xlsx — Excel</span></div>
+      <div class="fbar"><span class="nb" id="nb">F11</span><i style="color:#777;font-family:serif">fx</i><span class="fx" id="fx">1900</span><span class="fnote" id="fnote"></span></div>
+      <div class="lwrap" id="lwrap"><table class="ledger" id="ledger"></table><div class="handle" id="handle"></div><div class="lens" id="lens"><div id="lensIn"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-an" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-an">Forenzní rozbor</h2><p>Beneish M-Score nad −1,78 značí pravděpodobnou manipulaci. Altman Z-Score pod 1,81 značí finanční tíseň.</p></div>
+    <div class="an3">
+      <div class="risk reveal"><small>RIZIKOVÉ SKÓRE</small><div class="big" id="rsk">0</div><div class="vd" id="vd"></div><ul id="flags"></ul></div>
+      <div>
+        <div class="tiles" id="tiles"></div>
+        <div class="chartc"><h4>Pohledávky vs provozní cash flow (FY20 = 100)</h4><div class="fig" id="rc"></div></div>
+        <div class="chartc"><h4>Složky Beneish M-Score, FY24</h4><div class="scroll"><table class="comp" id="comp"></table></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-md" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-md">Slova managementu vs čísla</h2><p>Vlož komentář z MD&amp;A nebo z earnings callu. Každé tvrzení se porovná s daty z účetní knihy výš.</p></div>
+    <div class="md2">
+      <form class="box" id="mdF" style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px">
+        <label for="mdT">Komentář managementu (anglicky nebo česky)</label>
+        <textarea id="mdT" style="min-height:240px">Management discussion and analysis, FY2024 (fictional sample)
+FY2024 was another record year for Halden Group, with record revenue of €1.9 billion driven by robust demand across all regions. Collections remained strong throughout the year and our customers continue to pay on time. Our cash generation remains robust and our balance sheet has never been stronger, with a record cash position of €1.9 billion. Inventory is well under control thanks to disciplined planning. We continued to invest in our platform, and development costs are capitalized in line with our conservative accounting policies.</textarea>
+        <button class="btn" type="submit" style="margin-top:12px">Najít rozpory</button>
+      </form>
+      <div class="gaps" id="gaps" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-wc" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-wc">Test na skutečném případu: Wirecard</h2><p>Chytil by to detektor dřív, než se to provalilo?</p></div>
+    <div class="wc">
+      <div class="paper reveal" id="wcCard"><div class="row1"><span>WIRECARD AG</span><span>2015 – 2019</span></div><div class="fig" id="wcc"></div>
+        <div class="rs"><div><small>RIZIKOVÉ SKÓRE</small><strong id="wcS">0</strong></div><span>Označeno v roce 2017</span></div></div>
+      <div><p style="font-size:17px;margin-top:0">Wirecard byl německý zpracovatel plateb, od roku 2018 v indexu DAX. V červnu 2020 firma přiznala, že 1,9 miliardy eur na svěřeneckých účtech nejspíš neexistuje, a během několika dní podala insolvenční návrh.</p>
+        <p style="font-size:17px">Varovný vzorec byl v číslech roky předtím: pohledávky rostly mnohem rychleji než tržby a peníze z provozu za ziskem zaostávaly. Detektor by firmu označil už v roce 2017.</p>
+        <p class="note">Graf je ilustrační index (2015 = 100) podle popsaného vzorce, ne přesná vykázaná čísla. Skóre 94 je převzaté z ukázkového reportu ve videu.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-rp" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-rp">Výsledný report</h2><p>Takový jednostránkový PDF uloží AI agent. Tvoje firma z účetní knihy je v pořadí zvýrazněná.</p></div>
+    <div class="win light pdfwin reveal"><div class="win-bar" style="background:#2a2a2c"><i></i><i></i><i></i><span class="t" style="color:#bbb">fraud_risk_ranking.pdf</span></div>
+      <div class="pg"><div class="meta"><span>FRAUD RISK RANKING</span><span id="pgDate"></span></div>
+        <h3>Forensic Risk Report</h3><p class="s">Pět let výkazů každé firmy, seřazeno podle toho, jak podezřele vypadají</p>
+        <div class="k3" id="k3"></div>
+        <h4>Nejpodezřelejší</h4><div class="scroll"><table class="rank"><thead><tr><th>#</th><th>Firma</th><th>Skóre</th><th>Hlavní signál</th></tr></thead><tbody id="rank"></tbody></table></div>
+        <h4 style="margin-top:20px">Co to spustilo u Wirecardu</h4>
+        <ol><li>Pohledávky vzrostly zhruba 3,5× a peníze z provozu přitom stály na místě.</li><li>Velká část hotovosti ležela na svěřeneckých účtech u třetích stran, které nešly přímo ověřit u banky.</li><li>Tržby přes partnerské zpracovatele plateb rostly rychleji než zbytek byznysu.</li></ol>
+        <p class="note">Firmy Company 08 až 31 jsou anonymizované ukázky.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-ag" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-ag">Spusť to sám v AI agentovi</h2><p>Připrav ukazatele a text MD&amp;A pro 15 až 20 firem, vlož prompt a nech agenta hledat rozpory.</p></div>
+    <div class="agent">
+      <div class="win"><div class="win-bar"><i></i><i></i><i></i><span class="t">fin-agent — student@mbp: ~/fraud-detector</span></div><div class="term" id="ag"></div>
+        <div style="padding:0 20px 18px"><button class="btn small ghost" style="color:#e6e6e6" id="replay" type="button">↻ Přehrát znovu</button></div></div>
+      <article class="pcard"><header><span>PDF</span><span>forensic_prompt.pdf</span></header><div class="body">
+        <h3>AI Forensic Anomaly Detector</h3><div class="tag">PROMPT</div>
+        <div class="ptxt" id="ptext">Jsi forenzní účetní analytik ve stylu short-sellerského research domu. Dostaneš:
+(1) pětiletý panel ukazatelů firmy: složky Beneish M-Score, Altman Z-Score, accruals ratio, DSO, DIO, DPO, vývoj hrubé marže, SG&A jako % tržeb, cash conversion ratio a případné přepracování výkazů,
+(2) komentář managementu z MD&A a z přepisů earnings callů za stejné období.
+Najdi místa, kde příběh managementu nesedí s čísly. Pro každý rozpor vrať JSON objekt:
+• gap_id
+• metric_trend: konkrétní pozorování včetně směru a velikosti
+• contradictory_management_claim: citace kratší než 15 slov s kontextem, zdrojem a datem
+• severity_score: 1–10, kde 10 znamená „tohle je skoro jistě podvod“
+• fraud_pattern_match: channel_stuffing, premature_revenue_recognition, capitalized_expenses, related_party_transactions, inventory_obsolescence_hiding, receivables_quality_deterioration, off_balance_sheet_concealment, cookie_jar_reserves, round_tripping nebo none_yet
+• recommended_diligence_step: co by analytik udělal, aby podezření potvrdil nebo vyvrátil
+Buď skeptický, ale přesný: označ jen skutečné rozpory, ne legitimní obchodní vysvětlení. Na konec přidej composite_risk_score (1–10) a jeden odstavec „short thesis, nebo pass“ pro portfolio manažera, který má na rozhodnutí 30 sekund.</div>
+        <button class="btn" type="button" id="copyP">Kopírovat prompt</button></div></article>
+    </div>
+    <div class="cv">
+      <article><h3>Do životopisu</h3><p id="cvCz"></p><button class="btn small ghost" type="button" data-copy="cvCz">Kopírovat</button></article>
+      <article><h3>Resume bullet (EN)</h3><p id="cvEn"></p><button class="btn small ghost" type="button" data-copy="cvEn">Kopírovat</button></article>
+    </div>
+    <p class="note">Do CV dej počty firem a výsledky ze svého vlastního testu, například kolik firem nástroj označil a jak se jim pak vedlo.</p>
+  </div>
+</section>
+</main>
+<footer class="foot">Halden Group a Company 08–31 jsou smyšlené · nejde o investiční doporučení · <a href="copy.html">Další projekt: Copy Trader →</a></footer>
+<script>{
+/*@JS@*/
+/* ---------- anomaly chart ---------- */
+const PL=['#0d0887','#6a00a8','#b12a90','#e16462','#fca636','#f0f921'];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const plasma=t=>{t=clamp(t,0,1)*(PL.length-1);const i=Math.min(PL.length-2,Math.floor(t)),f=t-i,a=hex(PL[i]),b=hex(PL[i+1]);return`rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')})`};
+let seed=11,SER=[];
+function gen(){const R=rng(seed),N=1400;SER=[];const g=()=>(R()+R()+R()+R()-2)*1.7;
+  for(let i=0;i<N;i++)SER.push(180000+9000*Math.sin(i/60)+6000*Math.sin(i/17)+g()*5200);
+  const k=6+Math.floor(R()*4);for(let j=0;j<k;j++){const i=30+Math.floor(R()*(N-60)),up=R()>.3;SER[i]+=up?40000+R()*35000:-(30000+R()*20000)}}
+function detect(th){const out=[],w=50;for(let i=w;i<SER.length;i++){const s=SER.slice(i-w,i),m=sum(s)/w,sd=Math.sqrt(sum(s.map(v=>(v-m)**2))/w),z=(SER[i]-m)/sd;if(Math.abs(z)>=th)out.push([i,z])}return out}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const anEl=$('#anom');
+const drawAnom=fig(anEl,(W,H)=>{const th=+$('#thr').value,an=detect(th),l=W<520?40:58,r=W<520?40:70,t=34,b=44,lo=120000,hi=280000,N=SER.length;
+  const x=i=>l+(W-l-r)*i/(N-1),y=v=>t+(H-t-b)*(1-(clamp(v,lo,hi)-lo)/(hi-lo));let g='';
+  for(let v=lo;v<=hi;v+=20000){if(W<520&&(v/20000)%2)continue;g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="#1f1f22"/><text x="${l-8}" y="${y(v)+4}" fill="#bbb" font-size="11" text-anchor="end">${v/1000}k</text>`}
+  for(let i=0;i<=1400;i+=200){if(W<520&&(i/200)%2)continue;g+=`<line x1="${x(Math.min(i,N-1))}" x2="${x(Math.min(i,N-1))}" y1="${t}" y2="${H-b}" stroke="#1f1f22"/><text x="${x(Math.min(i,N-1))}" y="${H-b+18}" fill="#bbb" font-size="11" text-anchor="middle">${i}</text>`}
+  const step=Math.max(1,Math.floor(N/(W*1.5)));let d='';for(let i=0;i<N;i+=step)d+=(i?'L':'M')+x(i).toFixed(1)+','+y(SER[i]).toFixed(1);
+  const dots=an.map(([i,z])=>{const s=clamp((Math.abs(z)-2)/5,0,1);return`<circle cx="${x(i)}" cy="${y(SER[i])}" r="${5+s*4}" fill="${plasma(.15+s*.85)}" stroke="#000" stroke-width="1"><title>bod ${i}: ${nf(SER[i])} · z = ${z.toFixed(1)}</title></circle>`}).join('');
+  const cb=Array.from({length:30},(_,k)=>`<rect x="${W-r+22}" y="${t+(H-t-b)*(1-(k+1)/30)}" width="14" height="${(H-t-b)/30+1}" fill="${plasma(k/29)}"/>`).join('');
+  anEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="Plus Jakarta Sans,sans-serif"><text x="${W/2}" y="20" fill="#fff" font-size="${W<520?13:15}" font-weight="600" text-anchor="middle">Time Series Anomaly Detection</text>${g}
+   <rect x="${l+10}" y="${t+8}" width="90" height="22" fill="#111" stroke="#333"/><line x1="${l+18}" x2="${l+32}" y1="${t+19}" y2="${t+19}" stroke="#4fb3bf" stroke-width="2"/><text x="${l+38}" y="${t+23}" fill="#ddd" font-size="11">Y hodnoty</text>
+   <path d="${d}" fill="none" stroke="#4fb3bf" stroke-width="1.1"/>${dots}${W>=520?cb+`<text x="${W-r+48}" y="${(t+H-b)/2}" fill="#bbb" font-size="11" transform="rotate(-90 ${W-r+48} ${(t+H-b)/2})" text-anchor="middle">Skóre anomálie</text>`:''}
+   <text x="${(l+W-r)/2}" y="${H-6}" fill="#bbb" font-size="11" text-anchor="middle">Časové body</text></svg>`;
+  $('#nA').textContent=an.length});
+$('#thr').addEventListener('input',e=>{$('#thrV').textContent=(+e.target.value).toFixed(1);drawAnom()});
+$('#reseed').addEventListener('click',()=>{seed+=17;gen();drawAnom()});
+gen();
+
+/* ---------- ledger ---------- */
+const YRS=['FY20','FY21','FY22','FY23','FY24'],COLS='BCDEF';
+const D={rev:[1042,1198,1413,1641,1904],cogs:[612,701,822,962,1121],sga:[218,249,290,340,402],dep:[40,44,49,55,48],ni:[121,142,172,198,266],
+  rec:[318,371,452,611,842],inv:[204,219,241,260,288],cash:[1210,1305,1352,1420,1900],ca:[1782,1945,2095,2341,3080],ppe:[520,548,575,598,612],ta:[2902,3113,3330,3609,4742],
+  pay:[188,205,231,247,273],cl:[420,455,498,541,590],ltd:[610,640,655,690,720],tl:[1140,1205,1263,1341,1420],re:[680,780,900,1040,1230],cfo:[108,131,158,88,12],mcap:[2400,2900,3300,3700,4100]};
+const ROWS=[['rev','Tržby'],['cogs','Náklady na prodej'],['gp','Hrubý zisk',i=>D.rev[i]-D.cogs[i],'=B2-B3'],['sga','Režie (SG&A)'],['dep','Odpisy'],['ebitda','EBITDA',i=>D.rev[i]-D.cogs[i]-D.sga[i],'=B4-B5'],['ni','Čistý zisk'],
+  ['rec','Pohledávky z obchodu'],['inv','Zásoby'],['cash','Hotovost a ekvivalenty'],['ca','Oběžná aktiva'],['ppe','Dlouhodobý hmotný majetek'],['ta','Aktiva celkem'],['pay','Závazky z obchodu'],['cl','Krátkodobé závazky'],
+  ['ltd','Dlouhodobý dluh'],['tl','Závazky celkem'],['re','Nerozdělený zisk'],['cfo','Provozní cash flow'],['mcap','Tržní kapitalizace']];
+function renderLedger(){$('#ledger').innerHTML=`<thead><tr><th></th><th>A</th>${COLS.split('').map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody><tr class="hd"><td class="rn">1</td><td class="lab">Účet (mil. €)</td>${YRS.map(y=>`<td class="y">${y}</td>`).join('')}</tr>`+
+  ROWS.map(([k,lab,f,fx],r)=>`<tr><td class="rn">${r+2}</td><td class="lab">${lab}</td>${YRS.map((_,i)=>f?`<td class="cmp" data-k="${k}" data-i="${i}"><span>${nf(f(i))}</span></td>`:`<td data-k="${k}" data-i="${i}"><input inputmode="decimal" aria-label="${lab} ${YRS[i]}" data-k="${k}" data-i="${i}" value="${D[k][i]}"></td>`).join('')}</tr>`).join('')+'</tbody>'}
+renderLedger();
+
+/* ---------- analysis ---------- */
+const TH={dsri:1.465,gmi:1.193,aqi:1.254,sgi:1.607,depi:1.077,sgai:1.041,lvgi:1.111,tata:.031};
+const CN={dsri:'DSRI · pohledávky/tržby',gmi:'GMI · hrubá marže',aqi:'AQI · kvalita aktiv',sgi:'SGI · růst tržeb',depi:'DEPI · tempo odpisů',sgai:'SGAI · režie/tržby',lvgi:'LVGI · zadlužení',tata:'TATA · akruály/aktiva'};
+function beneish(t){const g=(k,i)=>D[k][i],gm=i=>(g('rev',i)-g('cogs',i))/g('rev',i),aq=i=>1-(g('ca',i)+g('ppe',i))/g('ta',i),dr=i=>g('dep',i)/(g('dep',i)+g('ppe',i)),lv=i=>(g('cl',i)+g('ltd',i))/g('ta',i);
+  const c={dsri:(g('rec',t)/g('rev',t))/(g('rec',t-1)/g('rev',t-1)),gmi:gm(t-1)/gm(t),aqi:aq(t)/aq(t-1),sgi:g('rev',t)/g('rev',t-1),depi:dr(t-1)/dr(t),sgai:(g('sga',t)/g('rev',t))/(g('sga',t-1)/g('rev',t-1)),lvgi:lv(t)/lv(t-1),tata:(g('ni',t)-g('cfo',t))/g('ta',t)};
+  for(const k in c)if(!isFinite(c[k]))c[k]=k==='tata'?0:1;
+  return{m:-4.84+.92*c.dsri+.528*c.gmi+.404*c.aqi+.892*c.sgi+.115*c.depi-.172*c.sgai+4.679*c.tata-.327*c.lvgi,c}}
+function altman(t){const g=k=>D[k][t],ebit=g('rev')-g('cogs')-g('sga')-g('dep');return 1.2*(g('ca')-g('cl'))/g('ta')+1.4*g('re')/g('ta')+3.3*ebit/g('ta')+.6*g('mcap')/(g('tl')||1)+g('rev')/g('ta')}
+const dso=i=>D.rec[i]/D.rev[i]*365,dio=i=>D.inv[i]/D.cogs[i]*365,dpo=i=>D.pay[i]/D.cogs[i]*365,ccr=i=>D.cfo[i]/(D.ni[i]||1),intang=i=>D.ta[i]-D.ca[i]-D.ppe[i];
+const unexpl=i=>i?(D.cash[i]-D.cash[i-1])-D.cfo[i]-(D.ltd[i]-D.ltd[i-1]):0;
+function benford(){const xs=[];for(const k in D)D[k].forEach(v=>{const a=Math.abs(v);if(a>=10)xs.push(+String(a).replace(/^0\.?0*/,'')[0])});const n=xs.length;
+  let mad=0;const obs=[];for(let d=1;d<=9;d++){const o=xs.filter(x=>x===d).length/n,e=Math.log10(1+1/d);obs.push([d,o,e]);mad+=Math.abs(o-e)}return{mad:mad/9,obs,n}}
+function analyze(){const L=4,B=[1,2,3,4].map(beneish),bL=B[3],z=altman(L),dg=dso(L)/dso(0)-1,cc=ccr(L),ue=unexpl(L)/D.ta[L],bf=benford();
+  const round=['cash','rec'].flatMap(k=>[3,4].filter(i=>D[k][i]>=1000&&D[k][i]%100===0).map(i=>[k,i]));
+  const pts={m:clamp((bL.m+3)/1.5*30,0,30),dso:clamp(dg/.6*20,0,20),cc:clamp((1-cc)*20,0,20),cash:clamp(ue*100*3,0,15),rd:Math.min(10,round.length*5)+(bf.mad>.015?5:0),z:z<1.81?5:0};
+  const risk=Math.round(clamp(sum(Object.values(pts)),0,100));
+  const flags=[];if(bL.m>-1.78)flags.push(`Beneish M-Score ${bL.m.toFixed(2)} je nad hranicí −1,78.`);else if(bL.m>-2.22)flags.push(`Beneish M-Score ${bL.m.toFixed(2)} je v šedé zóně.`);
+  if(dg>.15)flags.push(`DSO vzrostlo o ${Math.round(dg*100)} % (${Math.round(dso(0))} → ${Math.round(dso(L))} dní): pohledávky předbíhají tržby.`);
+  if(cc<.6)flags.push(`Z každého eura zisku přišlo do pokladny jen ${Math.round(cc*100)} centů.`);
+  if(ue>.03)flags.push(`Hotovost vzrostla o ${nf(D.cash[L]-D.cash[L-1])} mil. €, ale provoz a nový dluh vysvětlí jen ${nf(D.cfo[L]+D.ltd[L]-D.ltd[L-1])} mil. €.`);
+  if(round.length)flags.push(`Podezřele kulatá čísla: ${round.map(([k,i])=>(k==='cash'?'hotovost ':'pohledávky ')+YRS[i]+' = '+nf(D[k][i])).join(', ')}.`);
+  if(z>2.99&&risk>=50)flags.push(`Altman Z-Score ${z.toFixed(2)} vypadá bezpečně, ale počítá i s hotovostí, kterou nikdo neověřil.`);
+  if(intang(L)/intang(L-1)-1>.3)flags.push(`Nehmotná aktiva vyskočila o ${Math.round((intang(L)/intang(L-1)-1)*100)} %: kapitalizované náklady?`);
+  const MF={m:'M-Score nad hranicí',dso:'Pohledávky předbíhají tržby',cc:'Zisk, který nepřináší peníze',cash:'Hotovost bez krytí v cash flow',rd:'Kulatá čísla v účetnictví',z:'Finanční tíseň'},MX={m:30,dso:20,cc:20,cash:15,rd:15,z:5};
+  const main=Object.keys(pts).sort((a,b)=>pts[b]/MX[b]-pts[a]/MX[a])[0];
+  return{B,bL,z,dg,cc,ue,bf,round,risk,flags,main:risk>=20?MF[main]:'Bez vážného signálu'}}
+function cellFlags(){const f={};const add=(k,i,msg)=>{(f[k+i]=f[k+i]||[]).push(msg)};
+  for(let i=1;i<5;i++){const g=dso(i)/dso(i-1)-1;if(g>.1)add('rec',i,`DSO vzrostlo o ${Math.round(g*100)} % (${Math.round(dso(i-1))} → ${Math.round(dso(i))} dní)`);
+    if(unexpl(i)/D.ta[i]>.03)add('cash',i,`Hotovost +${nf(D.cash[i]-D.cash[i-1])}, provozní CF jen ${nf(D.cfo[i])}`);
+    if(ccr(i)<.6)add('cfo',i,`Cash conversion ${Math.round(ccr(i)*100)} % zisku`);
+    if((D.ni[i]-D.cfo[i])/D.ta[i]>.031)add('ni',i,`Akruály ${((D.ni[i]-D.cfo[i])/D.ta[i]*100).toFixed(1)} % aktiv`);
+    if(intang(i-1)>0&&intang(i)/intang(i-1)-1>.3)add('ta',i,`Nehmotná aktiva +${Math.round((intang(i)/intang(i-1)-1)*100)} %`)}
+  for(const k of['cash','rec'])D[k].forEach((v,i)=>{if(v>=1000&&v%100===0)add(k,i,'Podezřele kulaté číslo')});return f}
+let CF={};
+function renderAll(){const A=analyze();CF=cellFlags();
+  $$('#ledger td[data-k]').forEach(td=>{const key=td.dataset.k+td.dataset.i;td.classList.toggle('flag',!!CF[key]);td.title=CF[key]?CF[key].join(' · '):'';
+    const r=ROWS.find(x=>x[0]===td.dataset.k);if(r[2])td.firstChild.textContent=nf(r[2](+td.dataset.i))});
+  const rk=$('#rsk');countUp(rk,A.risk,{dur:900});rk.style.color=A.risk>=70?'#c8102e':A.risk>=40?'#c77d10':'#1d7a3b';
+  $('#vd').textContent=A.risk>=70?'Short thesis: vysoké riziko manipulace':A.risk>=40?'Sledovat: chce to hlubší due diligence':'Pass: žádný vážný signál';
+  $('#flags').innerHTML=A.flags.map(f=>`<li>${esc(f)}</li>`).join('')||'<li>Žádné varovné signály.</li>';
+  const T=(cls,a,b,c)=>`<div class="tile ${cls}"><small>${a}</small><b>${b}</b><em>${c}</em></div>`;
+  $('#tiles').innerHTML=T(A.bL.m>-1.78?'bad':A.bL.m>-2.22?'mid':'good','Beneish M-Score FY24',A.bL.m.toFixed(2),A.B.map(x=>x.m.toFixed(2)).join(' → '))+
+    T(A.z<1.81?'bad':A.z<2.99?'mid':'good','Altman Z-Score FY24',A.z.toFixed(2),A.z>=2.99?'bezpečná zóna':A.z>=1.81?'šedá zóna':'tíseň')+
+    T(A.dg>.15?'bad':'good','DSO (dny)',Math.round(dso(4)),`FY20: ${Math.round(dso(0))} · ${sgn(A.dg*100,0,' %')}`)+
+    T(A.cc<.6?'bad':A.cc<.9?'mid':'good','Cash conversion',Math.round(A.cc*100)+' %','provozní CF / čistý zisk')+
+    T(A.bL.c.tata>.031?'bad':'good','Akruály / aktiva',(A.bL.c.tata*100).toFixed(1)+' %','hranice 3,1 %')+
+    T(A.bf.mad>.015?'mid':'good','Benford MAD',A.bf.mad.toFixed(3),`${A.bf.n} čísel · orientačně`)+
+    T('','DIO / DPO (dny)',`${Math.round(dio(4))} / ${Math.round(dpo(4))}`,`FY20: ${Math.round(dio(0))} / ${Math.round(dpo(0))}`)+
+    T(A.ue>.03?'bad':'good','Nevysvětlená hotovost',nf(Math.max(0,unexpl(4)))+' m€','FY24, po CF a dluhu')+
+    T('','Hrubá marže',((1-D.cogs[4]/D.rev[4])*100).toFixed(1)+' %',`FY20: ${((1-D.cogs[0]/D.rev[0])*100).toFixed(1)} %`);
+  $('#comp').innerHTML='<thead><tr><th>Složka</th><th>FY24</th><th>Typický manipulátor</th></tr></thead><tbody>'+Object.keys(TH).map(k=>`<tr><td>${CN[k]}</td><td class="${A.bL.c[k]>=TH[k]?'hi':''}">${A.bL.c[k].toFixed(3)}</td><td>${TH[k]}</td></tr>`).join('')+
+    `<tr><td><b>M-Score</b></td><td class="${A.bL.m>-1.78?'hi':''}"><b>${A.bL.m.toFixed(2)}</b></td><td>&gt; −1.78</td></tr></tbody>`;
+  drawRC();renderHL();renderReport(A);mdGaps(A);
+  $('#cvCz').textContent=`Postavil jsem forenzní screening účetních výkazů, který kombinuje Beneish M-Score, Altman Z-Score a analýzu akruálů s AI rozborem jazyka v MD&A; na pěti letech dat hledá rozpory mezi tvrzeními managementu a čísly a řadí firmy podle rizika (ukázková firma: M-Score ${A.bL.m.toFixed(2)}, riziko ${A.risk}/100). Otestováno na případu Wirecard.`;
+  $('#cvEn').textContent=`Built a forensic accounting screen combining Beneish M-Score, Altman Z-Score and accruals analysis with AI-driven MD&A language analysis; it flags narrative-versus-numbers gaps across five years of filings and ranks companies by risk (sample company: M-Score ${A.bL.m.toFixed(2)}, risk ${A.risk}/100). Back-tested on the Wirecard case.`;
+  return A}
+const rcEl=$('#rc');
+const drawRC=fig(rcEl,(W,H)=>{const l=40,r=16,t=14,b=26,ri=D.rec.map(v=>v/D.rec[0]*100),ci=D.cfo.map(v=>v/(D.cfo[0]||1)*100),all=[...ri,...ci],lo=Math.min(0,...all),hi=Math.max(...all)*1.08;
+  const x=i=>l+(W-l-r)*i/4,y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo)),pr=ri.map((v,i)=>[x(i),y(v)]),pc=ci.map((v,i)=>[x(i),y(v)]);
+  let fi=-1;for(let i=1;i<5;i++)if(ri[i]-ci[i]>40&&fi<0)fi=i;let g='';for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${l-6}" y="${y(v)+4}" font-size="11" style="fill:var(--muted)" text-anchor="end">${Math.round(v)}</text>`}
+  rcEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="Plus Jakarta Sans,sans-serif">${g}<path d="${line(pr)}L${[...pc].reverse().map(p=>p.join(',')).join('L')}Z" fill="#f4b6c6" opacity=".55"/>
+   <path d="${line(pr)}" fill="none" stroke="#c9a227" stroke-width="2.6"/><path d="${line(pc)}" fill="none" style="stroke:var(--ink)" stroke-width="2.6"/>
+   ${YRS.map((s,i)=>`<text x="${x(i)}" y="${H-6}" font-size="11" style="fill:var(--muted)" text-anchor="middle">${s}</text>`).join('')}
+   <text x="${pr[4][0]-4}" y="${pr[4][1]-8}" font-size="11" font-weight="700" fill="#a8861a" text-anchor="end">POHLEDÁVKY ${Math.round(ri[4])}</text><text x="${pc[4][0]-4}" y="${pc[4][1]+16}" font-size="11" font-weight="700" style="fill:var(--ink)" text-anchor="end">PROVOZNÍ CF ${Math.round(ci[4])}</text>
+   ${fi>0?`<ellipse cx="${x(fi)}" cy="${(y(ri[fi])+y(ci[fi]))/2}" rx="22" ry="${Math.abs(y(ri[fi])-y(ci[fi]))/2+16}" fill="none" stroke="#c8102e" stroke-width="2.5"/><text x="${x(fi)-28}" y="${(y(ri[fi])+y(ci[fi]))/2+4}" font-size="11" font-weight="700" fill="#c8102e" text-anchor="end">označeno ${YRS[fi]}</text>`:''}</svg>`});
+function renderHL(){const R=[['Tržby','rev'],['Hrubý zisk',i=>D.rev[i]-D.cogs[i]],['EBITDA',i=>D.rev[i]-D.cogs[i]-D.sga[i]],['Čistý zisk','ni'],['Pohledávky z obchodu','rec'],['Hotovost a ekvivalenty','cash']];
+  const v=(f,i)=>typeof f==='string'?D[f][i]:f(i);const fake=CF['cash4'];
+  $('#hlA').innerHTML=R.map(([n,f])=>`<tr class="${n.startsWith('Hotovost')&&fake?'fake':''}"><td>${n}</td><td class="n">${nf(v(f,3))}</td><td class="n"><span>${nf(v(f,4))}</span>${n.startsWith('Hotovost')&&fake?'<span class="fk">NEOVĚŘENO</span>':''}</td></tr>`).join('');
+  const exp=i=>D.cash[i-1]+D.cfo[i]+(D.ltd[i]-D.ltd[i-1]);
+  const B=[['Provozní cash flow',i=>D.cfo[i]],['Čistý zisk bez peněz',i=>D.ni[i]-D.cfo[i]],['Pohledávky starší 90 dní (odhad)',i=>Math.round(D.rec[i]*Math.max(0,dso(i)-90)/dso(i))],['Hotovost podle peněžních toků',exp]];
+  const c=x=>x<0?`<span class="neg">(${nf(-x)})</span>`:nf(x);
+  $('#hlB').innerHTML=B.map(([n,f])=>`<tr><td>${n}</td><td class="n">${c(f(3))}</td><td class="n">${c(f(4))}</td></tr>`).join('')+
+    `<tr><td>Chybí proti výroční zprávě</td>${[3,4].map(i=>{const d=Math.min(0,exp(i)-D.cash[i]);return`<td class="n">${d<-D.ta[i]*.01?`<span class="neg">${nf(d)}</span>`:'0'}</td>`}).join('')}</tr>`}
+
+/* ---------- MD&A gaps ---------- */
+const RULES=[
+ {re:/record (revenue|sales|growth)|robust demand|strong demand|rekordní tržby|silná poptávka/i,chk:()=>{const rg=D.rec[4]/D.rec[3]-1,sg=D.rev[4]/D.rev[3]-1;return[rg-sg>.15,(rg-sg)*100/3+3,`Pohledávky +${Math.round(rg*100)} % vs tržby +${Math.round(sg*100)} % (FY24)`]},pat:'channel_stuffing',step:'Projdi tržby v posledním kvartálu a dobropisy po konci roku; porovnej s potvrzeními od největších odběratelů.'},
+ {re:/collections? (remain(ed)?|were|are|was) (strong|solid|healthy|excellent)|(strong|solid|healthy|improv\w*) collections?|pay on time|siln\w+ inkas/i,chk:()=>{const g=dso(4)/dso(3)-1;return[g>.1,4+g*100/4,`DSO ${Math.round(dso(3))} → ${Math.round(dso(4))} dní (+${Math.round(g*100)} %)`]},pat:'receivables_quality_deterioration',step:'Vyžádej si věkovou strukturu pohledávek a pošli konfirmace největším dlužníkům.'},
+ {re:/cash generation (remains|remained|is|was) (robust|strong|solid)|(robust|strong|healthy) (free )?cash (flow|generation)|silné peněžní toky/i,chk:()=>{const c=ccr(4);return[c<.6,(1-c)*10,`Provozní CF ${nf(D.cfo[4])} vs čistý zisk ${nf(D.ni[4])} (${Math.round(c*100)} %)`]},pat:intang(4)/intang(3)-1>.3?'capitalized_expenses':'premature_revenue_recognition',step:'Rozlož rozdíl mezi ziskem a provozním CF po položkách pracovního kapitálu a kapitalizovaných nákladů.'},
+ {re:/record cash|cash (position|balance|reserves?) (of|is|remains|remained|was)?\s*(strong|robust|record|solid)?|never been stronger|net cash|rekordní hotovost/i,chk:()=>{const u=unexpl(4);return[u/D.ta[4]>.03,4+u/D.ta[4]*60,`Hotovost +${nf(D.cash[4]-D.cash[3])}, provoz a dluh vysvětlí ${nf(D.cfo[4]+D.ltd[4]-D.ltd[3])} (mil. €)`]},pat:'round_tripping',step:'Získej bankovní konfirmace napřímo od bank, ne přes správce svěřeneckých účtů, a ověř úroky z hotovosti.'},
+ {re:/inventor\w* (is |remains |remained |was )?(well |firmly )?(under control|lean|disciplined|healthy)|zásoby (jsou )?pod kontrolou/i,chk:()=>{const g=dio(4)/dio(3)-1;return[g>.1,4+g*100/4,`DIO ${Math.round(dio(3))} → ${Math.round(dio(4))} dní`]},pat:'inventory_obsolescence_hiding',step:'Porovnej obrátku zásob podle skladů a opravné položky na zastaralé zásoby.'},
+ {re:/capitali[sz]ed|conservative accounting|kapitalizov/i,chk:()=>{const g=intang(4)/intang(3)-1;return[g>.3,3+g*8,`Nehmotná aktiva ${nf(intang(3))} → ${nf(intang(4))} mil. € (+${Math.round(g*100)} %)`]},pat:'capitalized_expenses',step:'Projdi účetní pravidla pro kapitalizaci vývoje a porovnej podíl kapitalizovaných nákladů s konkurencí.'},
+ {re:/margin (expansion|improvement)|improv\w* (gross )?margins?|expanded margins?|zlepšen\w* marž/i,chk:()=>{const a=1-D.cogs[3]/D.rev[3],b=1-D.cogs[4]/D.rev[4];return[b<a-.005,3+(a-b)*200,`Hrubá marže ${(a*100).toFixed(1)} % → ${(b*100).toFixed(1)} %`]},pat:'cookie_jar_reserves',step:'Zkontroluj rozpouštění rezerv a jednorázové položky v nákladech na prodej.'}];
+const short=s=>{const w=s.split(/\s+/);return w.length>14?w.slice(0,14).join(' ')+'…':s};
+let lastA=null;
+function mdGaps(A){lastA=A;const txt=$('#mdT').value,sents=txt.split(/(?<=[.!?])\s+|\n+/).filter(s=>s.trim()),out=[];let ok=[];
+  RULES.forEach(rl=>{const s=sents.find(x=>rl.re.test(x));if(!s)return;const[hit,sev,trend]=rl.chk();if(hit)out.push({claim:short(s.trim()),trend,sev:Math.round(clamp(sev,1,10)),pat:rl.pat,step:rl.step});else ok.push({claim:short(s.trim()),trend})});
+  const comp=Math.round(clamp(A.risk/10,1,10));
+  $('#gaps').innerHTML=(out.length?out.map((g,i)=>`<article class="gap"><header><b>gap_${String(i+1).padStart(2,'0')}</b><span class="sev">severity ${g.sev}/10</span></header>
+     <q>${esc(g.claim)}</q><dl><dt>metric_trend</dt><dd>${esc(g.trend)}</dd><dt>pattern</dt><dd>${g.pat}</dd><dt>diligence</dt><dd>${esc(g.step)}</dd></dl></article>`).join(''):'<div class="gap okc">V textu jsem nenašel tvrzení, které by šlo porovnat s čísly. Zkus vložit pasáž o tržbách, inkasu, hotovosti nebo zásobách.</div>')+
+   ok.map(g=>`<article class="gap okc"><header><b>bez rozporu</b><span class="sev" style="color:#3ddc84">ok</span></header><q style="color:#bfe8cf">${esc(g.claim)}</q><dl><dt>metric_trend</dt><dd>${esc(g.trend)}</dd></dl></article>`).join('')+
+   `<div class="thesis"><b>composite_risk_score ${comp}/10 · ${comp>=7?'SHORT THESIS':comp>=4?'SLEDOVAT':'PASS'}.</b> ${comp>=7?`Management mluví o ${out.length} věcech, které čísla nepotvrzují. Nejvážnější signál: ${out.sort((a,b)=>b.sev-a.sev)[0]?.trend||'rozdíl mezi ziskem a hotovostí'}. Dokud banky přímo nepotvrdí zůstatky a odběratelé pohledávky, ber vykázaný zisk jako neověřený.`:comp>=4?'Čísla ukazují několik varovných signálů, ale zatím bez jasného rozporu s tvrzeními managementu. Ověř pohledávky a hotovost, než zaujmeš pozici.':'Tvrzení managementu odpovídají číslům a skóre je nízké. Není důvod k short pozici.'}</div>`}
+$('#mdF').addEventListener('submit',e=>{e.preventDefault();mdGaps(lastA||analyze())});
+
+/* ---------- Wirecard + report ---------- */
+const wEl=$('#wcc');
+const drawWC=fig(wEl,(W,H)=>{const rv=[100,140,190,260,350],cf=[100,104,98,102,100],l=10,r=10,t=26,b=26,x=i=>l+(W-l-r)*i/4,y=v=>t+(H-t-b)*(1-(v-80)/290);
+  const pr=rv.map((v,i)=>[x(i),y(v)]),pc=cf.map((v,i)=>[x(i),y(v)]);
+  wEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="JetBrains Mono,monospace"><path d="${smooth(pr)}L${pc[4].join(',')}L${pc[0].join(',')}Z" fill="#f4b6c6" opacity=".6"/><path d="${smooth(pr)}" fill="none" stroke="#c9a227" stroke-width="3"/><path d="${line(pc)}" fill="none" stroke="#151515" stroke-width="3"/>
+   <text x="${W-r}" y="${pr[4][1]-10}" font-size="11" fill="#a8861a" text-anchor="end" letter-spacing="1.5">POHLEDÁVKY</text><text x="${W-r}" y="${pc[4][1]+18}" font-size="11" fill="#151515" text-anchor="end" letter-spacing="1.5">PROVOZNÍ CF</text>
+   <ellipse cx="${x(2)}" cy="${(pr[2][1]+pc[2][1])/2}" rx="26" ry="${(pc[2][1]-pr[2][1])/2+22}" fill="none" stroke="#c8102e" stroke-width="3"/>
+   ${[2015,2016,2017,2018,2019].map((s,i)=>`<text x="${x(i)}" y="${H-4}" font-size="11" fill="#666" text-anchor="${i===0?'start':i===4?'end':'middle'}">${s}</text>`).join('')}</svg>`});
+onVisible($('#wcCard'),()=>countUp($('#wcS'),94,{dur:1400}),.4);
+function renderReport(A){const L=[['Wirecard AG',94,'Hotovost není v bance'],['Halden Group PLC',A.risk,A.main,1],['Company 17',71,'Pohledávky předbíhají tržby'],['Company 08',66,'Skok v akruálech'],['Company 31',58,'Kulatá čísla v účetnictví'],['Company 22',52,'Marže lepší než u všech konkurentů']].sort((a,b)=>b[1]-a[1]);
+  const fl=L.filter(x=>x[1]>50).length;$('#pgDate').textContent=new Date().toLocaleDateString('cs-CZ',{day:'numeric',month:'short',year:'numeric'}).toUpperCase()+' · 40 FIREM';
+  $('#k3').innerHTML=`<div><small>PROVĚŘENO FIREM</small><b>40</b><em>200 výročních zpráv</em></div><div><small>OZNAČENO</small><b>${fl}</b><em>skóre nad 50</em></div><div><small>NEJVYŠŠÍ SKÓRE</small><b>${L[0][1]}</b><em>${esc(L[0][0])}</em></div>`;
+  $('#rank').innerHTML=L.map((x,i)=>`<tr class="${x[3]?'me':''}"><td>${i+1}</td><td>${esc(x[0])}${x[3]?' <small style="font-weight:500;color:#777">(tvoje data)</small>':''}</td><td><span class="sb"><i style="width:${x[1]*1.3}px;background:${x[1]>=80?'#c8102e':x[1]>=60?'#d9a21b':'#9a9a9a'}"></i>${x[1]}</span></td><td>${esc(x[2])}</td></tr>`).join('')}
+
+/* ---------- ledger events + lens ---------- */
+const led=$('#ledger'),lw=$('#lwrap'),lens=$('#lens'),lin=$('#lensIn'),hd=$('#handle'),Z=2;
+led.addEventListener('change',e=>{const i=e.target;if(!i.dataset.k)return;const v=+String(i.value).replace(/\s/g,'').replace(',','.');if(!isFinite(v)){i.value=D[i.dataset.k][+i.dataset.i];return}
+  D[i.dataset.k][+i.dataset.i]=v;i.setAttribute('value',v);renderAll();showCell(i.closest('td'))});
+function showCell(td){if(!td||!td.dataset.k)return;const r=ROWS.findIndex(x=>x[0]===td.dataset.k),i=+td.dataset.i,row=ROWS[r];$('#nb').textContent=COLS[i]+(r+2);
+  $('#fx').textContent=row[2]?row[3].replace(/B/g,COLS[i]):String(D[row[0]][i]);const f=CF[td.dataset.k+i];$('#fnote').textContent=f?'⚑ '+f.join(' · '):''}
+led.addEventListener('focusin',e=>showCell(e.target.closest('td')));led.addEventListener('click',e=>showCell(e.target.closest('td')));
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;let clone=null;
+if(fine){lw.addEventListener('pointerenter',()=>{clone=led.cloneNode(true);clone.removeAttribute('id');clone.style.width=led.offsetWidth+'px';lin.innerHTML='';lin.appendChild(clone);lin.style.transform=`scale(${Z})`;lens.style.display=hd.style.display='block'});
+  lw.addEventListener('pointerleave',()=>{lens.style.display=hd.style.display='none'});
+  lw.addEventListener('pointermove',e=>{const r=lw.getBoundingClientRect(),x=e.clientX-r.left+lw.scrollLeft,y=e.clientY-r.top,R=85;
+    lens.style.left=x-R+'px';lens.style.top=y-R+'px';hd.style.left=x+R*.62-10+'px';hd.style.top=y+R*.62+'px';lin.style.left=-(x*Z-R)+'px';lin.style.top=-(y*Z-R)+'px'});}
+
+/* ---------- agent ---------- */
+const A0=renderAll();showCell($('#ledger td[data-k="cash"][data-i="4"]'));
+const replay=agentRun($('#ag'),{box:{hello:'Vítej zpět!',meta:'projekt 3 · forenzní',path:'~/fraud-detector',
+  activity:[['3 min','Uloženy poznámky k výkazům'],['1 den','Přidán loader výkazů']],news:['/agents pro subagenty','ctrl+b pro běh na pozadí']},
+  prompt:'Stáhni 5 let výkazů 40 firem včetně Wirecardu (2015–2019). Porovnej pohledávky s tržbami, hotovost se ziskem, akruály a Benfordův zákon na každém řádku. Seřaď je podle podezření a dej mi PDF.',
+  steps:[{t:'Čtu 40 firem — 5 let každá, 200 výkazů'},{t:'Spouštím forenzní kontroly',bar:['4/4',' pohledávky · akruály · hotovost · Benford']},
+    {t:'Řadím podle podezření',sub:'<span style="color:#ff6b81">Wirecard AG 94</span> · Company 17 71 · Company 08 66'},{t:'Write(<u>fraud_risk_ranking.pdf</u>)',sub:'1 strana · pořadí, graf, varovné signály'}]});
+$('#replay').addEventListener('click',replay);
+$('#copyP').addEventListener('click',e=>copyText(e.currentTarget,$('#ptext').textContent));
+$$('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyText(b,$('#'+b.dataset.copy).textContent)));
+wakeRobots();setupReveal();
+}</script>
+</body></html>

@@ -1,0 +1,70 @@
+# fin-agent – 4 finance projekty
+
+Statický web (HTML/CSS/JS bez frameworku a bez npm) pro studenta financí. Vznikl podle Instagram reelu „3 AI finance projekty“ a je publikovaný jako artefakt na claude.ai: https://claude.ai/artifact/LyFpkVLGDUxNTEpEofw81y
+
+Repozitář: https://github.com/dv7kjkk6kd-star/fin-agent (web: https://dv7kjkk6kd-star.github.io/fin-agent/)
+
+Uživatel píše česky, takže odpovídej česky. Text v UI je česky, názvy projektů a finanční termíny jsou anglicky.
+
+## Struktura
+
+```
+build.py            sestaví out/*.html ze src/ (vloží společné CSS/JS, horní lištu a data)
+src/common.css      společné styly (okna, terminál, robot, karty s promptem, CV odrážky)
+src/common.js       pomocné funkce, pixelový robot (robotSVG, wakeRobots), agentRun, fig(), countUp
+src/index.src.html      rozcestník: terminál s robotem nahoře a 4 klikací karty
+src/earnings.src.html   1. Earnings Call Analyzer
+src/portfolio.src.html  2. Portfolio Rebalancer
+src/fraud.src.html      3. Fraud Detector
+src/copy.src.html       4. Copy Trader (obchody politiků a fondů, data z data/data.json)
+out/                hotové stránky, každá je samostatná (vše inline)
+data/data.json      kompaktní data pro Copy Trader (vkládá se na místo /*@DATA@*/)
+data/raw/           surové odpovědi Alpha Vantage (obchody Kongresu, týdenní ceny, 13F)
+scripts/mkdata.py   z data/raw vyrobí data/data.json
+```
+
+## Build a náhled
+
+```
+python3 build.py                 # přegeneruje out/
+python3 -m http.server -d out    # náhled na http://localhost:8000
+python3 -I scripts/mkdata.py     # po změně data/raw přegeneruje data/data.json
+```
+
+Značky v šablonách:
+- `<!--@HEAD:Titulek@-->` vloží meta, fonty a společné CSS a otevře `<style>`.
+- `<!--@TOPBAR@-->` vloží navigaci.
+- `/*@JS@*/` vloží common.js.
+- `/*@DATA@*/` vloží data.json.
+
+Novou stránku přidáš do seznamu `PAGES` v build.py.
+
+## Pravidla, která jsme dodržovali
+
+- **Robot je vlastní pixelový design** (oranžový, anténa, azurové oči). Maskota Claude Code nekopírovat.
+- **Prompty na stránkách jsou přepsané vlastními slovy** česky se všemi poli z autorova dokumentu. Autorův text nekopírovat doslova.
+- **Ukázková data jsou smyšlená a na stránce tak označená:** tickery ALPH–JADE, Halden Group PLC, Company 08–31. Graf Wirecard je ilustrační index.
+- **Nevymýšlet výsledky.** CV odrážky se počítají z dat na stránce a vedle nich je upozornění, ať uživatel do CV dává jen vlastní výsledky.
+- **Nejde o investiční doporučení.** Žádné provádění obchodů, jen analýza a simulace.
+- **Na stránce nic nesmí volat externí API,** protože artefakt na claude.ai to blokuje (CSP). Data se proto vkládají při buildu.
+- **Responzivita:** nic nesmí rozšířit obrazovku 360 px, tabulky jsou v `.scroll`. Funguje světlý i tmavý režim (`data-theme`).
+
+## Stav projektů
+
+1. **Earnings:** dashboard CALLSCORE (živý graf, tabulka), slovníkový analyzátor přepisu (skóre, tón, hedge slova, výhled, capex tón, konkrétnost výhledu, Q&A obrana) a report ve stylu Excelu se 4 grafy a regresí (R²).
+2. **Portfolio:** parser portfolia zadaného běžnou řečí, editor, PORT terminál, dashboard, terminál REBALANCE s tlačítky BUY a SELL a JSON návrh (obchody, metriky před a po, kontrola omezení). Riziko počítají předpoklady podle třídy aktiv v `CLS` a `corr()`.
+3. **Fraud:** graf anomálií (klouzavé z-skóre), účetní kniha s lupou, kterou jde upravovat, Beneish M-Score, Altman Z-Score, DSO, DIO, DPO, akruály, Benford, rizikové skóre 0–100, rozpory mezi MD&A a čísly (pole `RULES`), případ Wirecard a report s pořadím firem.
+4. **Copy Trader:** skutečná data z Alpha Vantage ke 27. 11. 2026. Obchody Nancy Pelosi (od 6/2025) a Marjorie Taylor Greene (od 9/2025), simulace kopírování Pelosi od 1/2026 s nákupem po zveřejnění proti SPY, 13F pro NVDA, BE a INTC. Výsledek: kopie −22,4 % proti SPY −0,1 %.
+
+## Data pro Copy Trader
+
+- **Zdroj:** konektor Alpha Vantage (MCP). Použité nástroje jsou CONGRESS_TRADES (bioguide_id P000197 Pelosi, G000596 Greene), TIME_SERIES_WEEKLY_ADJUSTED a INSTITUTIONAL_HOLDINGS.
+- **Limit:** bezplatný klíč má 25 dotazů denně a nejvýš 1 dotaz za sekundu, takže je potřeba šetřit.
+- **Ceny BE** jsou v mkdata.py natvrdo, protože přišly přímo v chatu a ne jako soubor.
+- **Chybí:** TEM a WBD nejsou ocenění, takže nejsou v simulaci.
+
+## Další kroky (návrhy)
+
+- **Automatická aktualizace dat:** skript, který stáhne nová data přes Alpha Vantage API (klíč v `.env`, necommitovat), spustí mkdata.py a build.py.
+- **Rozšíření Copy Traderu:** víc politiků (POLITICIAN_METADATA) a ceny pro TEM a WBD.
+- **Publikace:** po změnách znovu publikovat do artefaktu (slug `a1b86bbb-40c3-4155-a69c-bcd58aefbf84`, režim patch, soubory z `out/`), případně na GitHub Pages.

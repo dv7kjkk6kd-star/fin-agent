@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Copy Trader</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>/* VOICE: a finance student's portfolio of three AI projects, told like the reel: calm white stage, dark terminals, crisp reports
+   IDEA: each page behaves like a desk of app windows (terminal, Excel, PDF) that an AI agent just produced
+   PICTURE: real working windows: live charts, a rebalance terminal with BUY/SELL, a forensic ledger under a magnifier
+   COLOUR and TYPE: off-white stage, near-black terminals, Excel green, crimson flags, highlighter yellow; Plus Jakarta Sans + JetBrains Mono
+   LAYOUT: caption line, window, numbered title with underline, then the tools, then the agent run and its prompt */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f3f1,#0d0e10);--ink:light-dark(#151515,#ececec);--muted:light-dark(#8b8b88,#8e9197);
+  --soft:light-dark(#b9b9b5,#5b5e64);--line:light-dark(#e2e2de,#24262b);--card:light-dark(#ffffff,#16171a);
+  --hl:#ffe45c;--hlb:#c9a800;--green:#1d7a3b;--green2:#2e9d52;--red:#c8102e;--orange:#d9822b;
+  --term:#1c1c1e;--term2:#252527;--termline:#5a4636;--amber:#f5a524;--cyan:#57f0ff;
+  --sans:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:240px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 15px var(--mono);margin-right:auto;min-height:44px}
+.brand svg{width:30px;height:auto}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{text-decoration:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px;color:var(--muted);white-space:nowrap}
+.nav a:hover{color:var(--ink);background:var(--line)}
+.nav a[aria-current=page]{color:var(--ink);background:var(--card);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
+.nav b{font-weight:800;margin-right:4px}
+
+/* reel-style caption line */
+.caption{text-align:center;font-weight:600;font-size:clamp(26px,4.4vw,44px);line-height:1.15;color:var(--soft);
+  letter-spacing:-.01em;margin:0 auto 28px;max-width:900px;text-wrap:balance}
+.caption .k{color:var(--ink)}
+.hl{position:relative;display:inline-block;color:#151515;background:#fff3a6;padding:0 .18em;border:2px solid var(--hlb);border-radius:3px;line-height:1.1}
+.hl::before,.hl::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--hl);border:2px solid var(--hlb)}
+.hl::before{left:-6px;top:-6px}.hl::after{right:-6px;bottom:-6px}
+
+/* project title under a window, like the reel */
+.ptitle{text-align:center;margin:30px 0 8px}
+.ptitle h1{margin:0;font-size:clamp(34px,5.4vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.ptitle h1 span{color:var(--c)}
+.ptitle .sub{font:500 14px var(--mono);letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.ptitle .bar{width:72px;height:4px;border-radius:2px;background:var(--c);margin:16px auto 0}
+.lead{max-width:680px;margin:18px auto 0;text-align:center;color:var(--muted);font-size:17px;text-wrap:pretty}
+
+/* windows */
+.win{border-radius:14px;overflow:hidden;background:var(--term);color:#e8e8e8;
+  box-shadow:0 30px 60px -28px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.08)}
+.win-bar{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#2a2a2c;position:relative;min-height:40px}
+.win-bar i{width:12px;height:12px;border-radius:50%;background:#ff5f57;flex:none}
+.win-bar i:nth-child(2){background:#febc2e}.win-bar i:nth-child(3){background:#28c840}
+.win-bar .t{position:absolute;left:84px;right:84px;text-align:center;font:13px var(--mono);color:#a2a2a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win.light{background:#fff;color:#151515}
+.win.light .win-bar{background:#e9e9ec}.win.light .win-bar .t{color:#55575c}
+.win.xl .win-bar{background:#1f7a3b}.win.xl .win-bar .t{color:#fff;font-family:var(--sans);font-weight:600}
+
+/* terminal */
+.term{font:14px/1.6 var(--mono);padding:18px clamp(12px,2.2vw,22px) 22px;color:#e6e6e6}
+.welcome{position:relative;border:1px dashed #8a6a4c;border-radius:6px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:8px}
+.welcome>.lbl{position:absolute;top:-11px;left:18px;background:var(--term);padding:0 8px;color:var(--amber);font-size:13px}
+.welcome .l{padding:22px 16px 18px;text-align:center;border-right:1px dashed #8a6a4c;display:flex;flex-direction:column;align-items:center;gap:10px}
+.welcome .l b{font-weight:700;color:#fff}
+.welcome .l .robot{width:min(130px,40%);height:auto}
+.welcome .l small{color:#8e8e92;font-size:13px;line-height:1.45}
+.welcome .r{padding:18px 18px;font-size:13.5px}
+.welcome .r h4{margin:0 0 4px;color:var(--amber);font-weight:500;font-size:13.5px}
+.welcome .r h4+div{margin-bottom:14px}
+.welcome .r .row{display:flex;gap:12px}.welcome .r .row span:first-child{color:#cfcfd3;min-width:5.2em}
+.welcome .r .dim{color:#7c7c80}
+.welcome .r a{color:#fff;text-decoration:none}.welcome .r a:hover{color:var(--amber);text-decoration:underline}
+@media(max-width:640px){.welcome{grid-template-columns:1fr}.welcome .l{border-right:0;border-bottom:1px dashed #8a6a4c}}
+.tline{margin-top:16px;white-space:pre-wrap;word-break:break-word}
+.tline .p{color:var(--amber)}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:#e6e6e6;vertical-align:-.18em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.steps{margin-top:12px}
+.step{display:flex;gap:10px;align-items:flex-start;opacity:0;transform:translateY(4px);transition:.3s}
+.step.on{opacity:1;transform:none}
+.step::before{content:"";width:9px;height:9px;border-radius:50%;background:#e07a5f;flex:none;margin-top:.55em}
+.step.done::before{background:#3ddc84}
+.step .sub{color:#8e8e92;display:block}
+.step u{text-decoration:underline;text-underline-offset:3px}
+.pbar{display:flex;align-items:center;gap:4px 10px;margin-top:4px;flex-wrap:wrap}
+.pbar .tr{flex:none;width:min(240px,46vw);height:10px;background:#333;border-radius:2px;overflow:hidden}
+.pbar .tr i{display:block;height:100%;width:0;background:#3ddc84;transition:width .9s ease}
+.pbar em{font-style:normal;color:#3ddc84}
+
+/* agent section: terminal + prompt card */
+.agent{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.agent{grid-template-columns:1fr}}
+.pcard{background:#fff;color:#1a1a1a;border-radius:10px;overflow:hidden;box-shadow:0 24px 50px -26px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06)}
+.pcard header{background:#c8102e;color:#fff;display:flex;justify-content:space-between;gap:10px;padding:10px 16px;font:700 12.5px var(--mono)}
+.pcard header span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .body{padding:18px 18px 16px}
+.pcard h3{margin:0;font-size:21px;letter-spacing:-.01em}
+.pcard .tag{font:700 11px var(--mono);letter-spacing:.2em;color:#c8102e;margin:4px 0 12px}
+.pcard p{font-size:13.5px;line-height:1.55;margin:0 0 14px;text-align:justify;hyphens:auto;color:#333}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;
+  font-weight:700;font-size:15px;background:#151515;color:#fff;text-decoration:none}
+.btn:hover{filter:brightness(1.15)}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn.small{min-height:40px;font-size:14px;padding:0 14px}
+.pcard .btn{width:100%}
+.pcard .ptxt{white-space:pre-line;font:12.5px/1.6 var(--mono);color:#2b2b2b;max-height:360px;overflow:auto;margin:0 0 14px;background:#f6f6f4;padding:12px 14px;border-radius:6px}
+.cv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.cv article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.cv h3{margin:0 0 8px;font-size:16px}
+.cv p{margin:0 0 12px;font-size:15.5px}
+@media(max-width:760px){.cv{grid-template-columns:1fr}}
+
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.sec-h h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.sec-h p{margin:0;color:var(--muted);max-width:560px}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+
+/* inputs */
+input[type=number],input[type=text],textarea,select{font:16px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{font:14px/1.5 var(--mono);min-height:180px;resize:vertical}
+label{font-size:14px;font-weight:600}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+footer.foot{padding:28px max(5vw,16px) 40px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+footer.foot a{font-weight:600}
+
+/* robot animations */
+.robot .bulb{animation:pulse 1.4s ease-in-out infinite}
+.robot .bob{animation:bob 1.8s steps(1) infinite}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes bob{50%{transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}
+  .win-bar .t{left:72px;right:12px;text-align:right}}
+
+.radar{background:#07110c;color:#d7f5e3;font:13.5px/1.5 var(--mono)}
+.radar .term{color:#d7f5e3}
+.feed{margin-top:14px;border-top:1px dashed #2c5a40;padding-top:10px;max-height:230px;overflow:hidden;position:relative}
+.feed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:50px;background:linear-gradient(transparent,#07110c)}
+.fl{display:grid;grid-template-columns:94px 64px 54px minmax(0,1fr) 120px;gap:10px;padding:3px 0;animation:slin .4s ease}
+.fl .b{color:#3ddc84;font-weight:700}.fl .s{color:#ff5c7a;font-weight:700}.fl .tk{color:#ffd166;font-weight:700}.fl .d{color:#6f9c82}.fl .a{text-align:right;color:#b8e6cb}
+@media(max-width:640px){.fl{grid-template-columns:86px 54px 44px minmax(0,1fr);gap:6px;font-size:12px}.fl .d{white-space:nowrap}.fl .a{display:none}}
+@keyframes slin{from{opacity:0;transform:translateY(-6px)}}
+.hk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.hk div{border:1px solid #1f4a33;background:#0a1a12;padding:10px 12px}
+.hk small{display:block;color:#6f9c82;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.hk b{font:700 clamp(22px,3.2vw,32px) var(--sans)}
+@media(max-width:640px){.hk{grid-template-columns:1fr}}
+.sim{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.sim{grid-template-columns:1fr}}
+.ctl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:44px;padding:0 12px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:#0f3d26;color:#fff;border-color:#0f3d26}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px}.chk input{width:20px;height:20px;accent-color:#1d7a3b}
+.res{background:#07110c;color:#e8f7ee;border-radius:16px;padding:18px}
+.big2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.big2 small{display:block;color:#7fae93;font-size:13px}.big2 b{display:block;font:800 clamp(26px,4vw,40px)/1.1 var(--sans);font-variant-numeric:tabular-nums}.big2 em{font-style:normal;color:#9cc7ae;font-size:13px}
+@media(max-width:560px){.big2{grid-template-columns:1fr}}
+.res .fig{min-height:280px;margin-top:10px}
+.lgd{display:flex;gap:16px;font-size:13px;color:#b8e6cb;margin-top:8px;flex-wrap:wrap}.lgd i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px;min-width:720px}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl td.r,.tbl th.r{text-align:right}.up{color:var(--green2);font-weight:700}.dn{color:#c8102e;font-weight:700}
+.pill{display:inline-block;font:700 11px var(--mono);padding:3px 7px;border-radius:5px;letter-spacing:.06em}
+.pill.BUY{background:#d7f5e3;color:#0f5a32}.pill.SELL{background:#fde2e8;color:#9b0f2c}.pill.OTHER{background:#eee;color:#555}
+.box2{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filters select{width:auto;min-width:160px}
+.fund{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.fund{grid-template-columns:1fr}}
+.meter{display:flex;height:16px;border-radius:4px;overflow:hidden;margin:8px 0 4px}.meter i:nth-child(1){background:#1d7a3b}.meter i:nth-child(2){background:#c9cdd0}.meter i:nth-child(3){background:#c8102e}
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.why{grid-template-columns:1fr}}
+.why div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.why b{display:block;font-size:17px;margin-bottom:4px}.why p{margin:0;color:var(--muted)}
+.src{font-size:13px;color:var(--muted);margin-top:10px}
+</style></head><body>
+<header class="topbar"><a class="brand" href="index.html" aria-label="fin-agent – rozcestník"><span class="brand-bot"></span>fin-agent</a><nav class="nav" aria-label="Projekty"><a href="index.html">Rozcestník</a><a href="earnings.html"><b>1</b>Earnings Call</a><a href="portfolio.html"><b>2</b>Portfolio</a><a href="fraud.html"><b>3</b>Fraud Detector</a><a href="copy.html" aria-current=page><b>4</b>Copy Trader</a></nav></header>
+<main>
+<section class="band" style="padding-bottom:20px">
+  <div class="wrap">
+    <p class="caption">Politici a velké fondy musí svoje obchody <span class="hl">zveřejnit</span></p>
+    <div class="win radar reveal in"><div class="win-bar" style="background:#0d2018"><i></i><i></i><i></i><span class="t">copytrader — radar zveřejněných obchodů</span></div>
+      <div class="term" id="hub"></div>
+      <div style="padding:0 clamp(12px,2.2vw,22px) 18px">
+        <div class="hk"><div><small>Kopie Pelosi od ledna 2026</small><b id="h1">–</b></div><div><small>Stejné peníze v S&amp;P 500</small><b id="h2">–</b></div><div><small>Průměrné zpoždění zveřejnění</small><b id="h3" style="color:#ffd166">–</b></div></div>
+        <div class="feed" id="feed" aria-label="Poslední zveřejněné obchody"></div>
+      </div>
+    </div>
+    <div class="ptitle" style="--c:#1d7a3b"><h1><span>4.</span> Copy Trader</h1><div class="sub">Politici · fondy · kopírování</div><div class="bar"></div></div>
+    <p class="lead">Robot čte obchody, které musí zveřejnit američtí kongresmani, a hlášení velkých fondů (13F). Pak spočítá, jak by dopadl ten, kdo je kopíroval, a to od chvíle, kdy se o nich mohl dozvědět.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-sim" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-sim">Simulace: kopíruju Nancy Pelosi</h2><p>Skutečné obchody z roku 2026 (podle hlášení jde o obchody manžela) a skutečné týdenní ceny. Nákup proběhne na konci týdne, kdy obchod vyšel najevo.</p></div>
+    <div class="sim">
+      <div class="ctl">
+        <div><label>Kolik dát do každého obchodu</label><div class="seg" id="sz"><button type="button" data-v="flat" aria-pressed="true">$1,000 do každého</button><button type="button" data-v="prop" aria-pressed="false">Podle velikosti obchodu</button></div></div>
+        <div><label>Kdy nakupuju</label><div class="seg" id="tm"><button type="button" data-v="filed" aria-pressed="true">Po zveřejnění</button><button type="button" data-v="trade" aria-pressed="false">V den jejího obchodu</button></div>
+          <p class="note" style="margin:6px 0 0">„V den jejího obchodu“ v reálu nejde, ukazuje jen, kolik stojí zpoždění.</p></div>
+        <label class="chk"><input type="checkbox" id="opt" checked> Opce kopírovat jako akcie</label>
+        <label class="chk"><input type="checkbox" id="sells" checked> Prodat, když zveřejní prodej</label>
+      </div>
+      <div class="res">
+        <div class="big2"><div><small>Kopie dnes</small><b id="r1">–</b><em id="r1e"></em></div><div><small>S&amp;P 500 (SPY) dnes</small><b id="r2">–</b><em id="r2e"></em></div><div><small>Rozdíl</small><b id="r3">–</b><em>proti indexu</em></div></div>
+        <div class="fig" id="eq" role="img" aria-label="Vývoj hodnoty kopie a indexu"></div>
+        <div class="lgd"><span><i style="background:#3ddc84"></i>Kopie Pelosi</span><span><i style="background:#9cc7ae;height:0;border-top:2px dashed #9cc7ae"></i>Stejné peníze ve SPY</span></div>
+      </div>
+    </div>
+    <div class="box2 scroll" style="margin-top:18px"><table class="tbl"><thead><tr><th>Ticker</th><th>Typ</th><th>Obchod</th><th>Zveřejněno</th><th class="r">Zpoždění</th><th class="r">Vklad</th><th class="r">Nákup</th><th class="r">Dnes / prodej</th><th class="r">Výnos</th><th class="r">SPY stejně</th></tr></thead><tbody id="pos"></tbody></table></div>
+    <p class="src">Zdroj: Alpha Vantage (hlášení Sněmovny reprezentantů USA, týdenní upravené ceny), stav k 27. 11. 2026. TEM a WBD nejsou v simulaci, ceny jsem pro ně nestahoval. Minulé výsledky nic neslibují.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-fd" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-fd">Všechna zveřejnění</h2><p>Obchody Nancy Pelosi od června 2025 a Marjorie Taylor Greene od září 2025. Částky se hlásí jen v rozpětí.</p></div>
+    <div class="box2">
+      <div class="filters"><select id="fp" aria-label="Politik"><option value="all">Všichni</option><option value="P">Nancy Pelosi (D, CA)</option><option value="G">Marjorie Taylor Greene (R, GA)</option></select>
+        <select id="ft" aria-label="Typ"><option value="all">Nákupy i prodeje</option><option value="BUY">Jen nákupy</option><option value="SELL">Jen prodeje</option></select><span id="fc" class="note" style="margin:0"></span></div>
+      <div class="scroll" style="max-height:560px;overflow-y:auto"><table class="tbl"><thead><tr><th>Politik</th><th>Typ</th><th>Ticker</th><th>Aktivum</th><th>Obchod</th><th>Zveřejněno</th><th class="r">Částka</th></tr></thead><tbody id="all"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-fn" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-fn">Co dělají velké fondy</h2><p>Z hlášení 13F: kdo akcii drží a kdo za poslední čtvrtletí nejvíc přikoupil nebo prodal.</p></div>
+    <div class="seg" id="fs" style="margin-bottom:14px"><button type="button" data-v="NVDA" aria-pressed="true">NVDA</button><button type="button" data-v="BE" aria-pressed="false">BE (Bloom Energy)</button><button type="button" data-v="INTC" aria-pressed="false">INTC</button></div>
+    <div class="box2" id="fsum" style="margin-bottom:16px"></div>
+    <div class="fund">
+      <div class="box2"><h3 style="margin:0 0 8px;font-size:17px">Největší přikupující (Q3 2026)</h3><div class="scroll"><table class="tbl" style="min-width:420px"><thead><tr><th>Fond</th><th class="r">Změna akcií</th><th class="r">Změna</th></tr></thead><tbody id="fb"></tbody></table></div></div>
+      <div class="box2"><h3 style="margin:0 0 8px;font-size:17px">Největší prodávající (Q3 2026)</h3><div class="scroll"><table class="tbl" style="min-width:420px"><thead><tr><th>Fond</th><th class="r">Změna akcií</th><th class="r">Změna</th></tr></thead><tbody id="fsl"></tbody></table></div></div>
+    </div>
+    <div class="box2" style="margin-top:16px"><h3 style="margin:0 0 8px;font-size:17px">10 největších držitelů</h3><div class="scroll"><table class="tbl" style="min-width:560px"><thead><tr><th>Fond</th><th class="r">Drží akcií</th><th class="r">Změna</th><th>Hlášení k</th></tr></thead><tbody id="ftop"></tbody></table></div></div>
+    <p class="src">Zdroj: Alpha Vantage, institucionální držby z formulářů 13F. Fondy hlásí stav ke konci čtvrtletí až 45 dní po jeho skončení.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-why" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-why">Proč to není tak jednoduché</h2></div>
+    <div class="why">
+      <div><b>Zpoždění</b><p>Podle zákona STOCK Act mají kongresmani na nahlášení obchodu až 45 dní. Tou dobou může být cena úplně jinde.</p></div>
+      <div><b>Jen rozpětí částek</b><p>Hlásí se „$1,000,001–$5,000,000“, ne přesné číslo. Velikost pozice je vždycky odhad.</p></div>
+      <div><b>Opce</b><p>Velká část obchodů jsou opce s pákou a datem expirace. Kopírovat je jako akcie dává úplně jiné riziko i výsledek.</p></div>
+      <div><b>Fondy hlásí jednou za čtvrtletí</b><p>13F ukazuje stav ke konci čtvrtletí, takže kopíruješ pozice staré až 4,5 měsíce a nevidíš shorty ani zajištění.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-ag" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-ag">Spusť to sám v AI agentovi</h2><p>Agent s přístupem k datům (třeba konektor Alpha Vantage) to zvládne celé sám a data si obnoví, kdykoli chceš.</p></div>
+    <div class="agent">
+      <div class="win"><div class="win-bar"><i></i><i></i><i></i><span class="t">fin-agent — student@mbp: ~/copy-trader</span></div><div class="term" id="ag"></div>
+        <div style="padding:0 20px 18px"><button class="btn small ghost" style="color:#e6e6e6" id="replay" type="button">↻ Přehrát znovu</button></div></div>
+      <article class="pcard"><header><span>PDF</span><span>copy_trader_prompt.pdf</span></header><div class="body">
+        <h3>Copy Trader</h3><div class="tag">PROMPT</div>
+        <div class="ptxt" id="ptext">Jsi kvantitativní analytik, který testuje, jestli se vyplatí kopírovat zveřejněné obchody. Máš přístup k datům o obchodech amerických kongresmanů, k hlášením 13F velkých fondů a k historickým cenám.
+1. Stáhni všechny obchody vybraných politiků za posledních 12 měsíců. U každého uveď ticker, nákup/prodej, druh aktiva (akcie/opce), datum obchodu, datum zveřejnění a rozpětí částky.
+2. Simuluj kopírování: nákup na první zavírací ceně po dni zveřejnění, prodej po zveřejnění prodeje, jinak držet do dneška. Varianty: stejná částka na obchod a částka podle středu nahlášeného rozpětí.
+3. Stejné peníze ve stejné dny vlož do SPY a porovnej celkový výnos, maximální propad a výnos na obchod.
+4. Spočítej, kolik stálo zpoždění: rozdíl výnosu při nákupu v den obchodu a v den zveřejnění.
+5. U 5 nejčastěji nakupovaných tickerů přidej z 13F, kolik fondů za poslední čtvrtletí přikoupilo a kolik prodalo, a 3 největší přikupující.
+Výstup: tabulka pozic, graf kopie vs SPY, odstavec se závěrem a seznam omezení (zpoždění, rozpětí částek, opce, survivorship). Nic nekupuj, jen analyzuj.</div>
+        <button class="btn" type="button" id="copyP">Kopírovat prompt</button></div></article>
+    </div>
+    <div class="cv">
+      <article><h3>Do životopisu</h3><p id="cvCz"></p><button class="btn small ghost" type="button" data-copy="cvCz">Kopírovat</button></article>
+      <article><h3>Resume bullet (EN)</h3><p id="cvEn"></p><button class="btn small ghost" type="button" data-copy="cvEn">Kopírovat</button></article>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot">Data: Alpha Vantage, stav k 27. 11. 2026 · simulace, ne investiční doporučení · <a href="index.html">Zpět na rozcestník →</a></footer>
+<script>{
+/* ---------- shared helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=0)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(v,d=0)=>(v<0?'−':'')+'$'+nf(Math.abs(v),d);
+const sgn=(v,d=1,suf='')=>{if(Math.abs(v)<.5*10**-d)v=0;return(v>0?'+':v<0?'−':'')+nf(Math.abs(v),d)+suf};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fig(el,draw){const go=()=>{const W=el.clientWidth,H=el.clientHeight;if(W&&H)draw(W,H)};const ro=new ResizeObserver(go);ro.observe(el);return go}
+function onVisible(el,cb,th=.25){if(!el)return;const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){cb();io.disconnect()}},{threshold:th});io.observe(el)}
+function countUp(el,to,o={}){const{dec=0,dur=1200,pre='',suf=''}=o;if(reduce){el.textContent=pre+nf(to,dec)+suf;return}
+  const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-(1-k)**3;el.textContent=pre+nf(to*e,dec)+suf;if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+function rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647,(s-1)/2147483646)}
+function smooth(p){if(p.length<2)return'';let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
+  d+=`C${(b[0]+(c[0]-a[0])/6).toFixed(1)},${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)},${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`}return d}
+const line=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)).join('');
+async function copyText(btn,text){const old=btn.textContent;try{await navigator.clipboard.writeText(text);btn.textContent='✓ Zkopírováno'}catch(e){btn.textContent='Označ text a zkopíruj ručně'}setTimeout(()=>btn.textContent=old,1800)}
+
+/* ---------- the pixel robot (original design) ---------- */
+const ROBOT_MAP=[
+'.......BB.......','.......BB.......','.......SS.......','...HHHHHHHHHH...','..HHHHHHHHHHHh..',
+'.KHVVVVVVVVVVhK.','.KHVVVVVVVVVVhK.','.KHVVVVVVVVVVhK.','..HVVVVVVVVVVh..','..HHHHHHHHHHHh..',
+'..HHHMmMmMmHHh..','...HHHHHHHHhh...','......NNNN......','...TTTTTTTTTt...','..TTTTTTTTTTTt..',
+'..TTCCCCTTGTTt..','..TTCCCCTTrTTt..','..TTTTTTTTTTTt..','...TTTTTTTTTt...','....LL....LL....','...FFF....FFF...'];
+const ROBOT_COL={B:'#ff4d6d',S:'#9aa3ad',H:'#f5a524',h:'#c97f12',K:'#9aa3ad',V:'#17191d',M:'#3a2608',m:'#8a5d16',N:'#9aa3ad',
+  T:'#f5a524',t:'#c97f12',C:'#57f0ff',G:'#3ddc84',r:'#ff4d6d',L:'#9aa3ad',F:'#5d636b',A:'#c97f12'};
+function robotSVG(cls=''){
+  const px=(x,y,c)=>`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}"/>`;
+  let body='',bulb='';
+  ROBOT_MAP.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;if(ch==='B')bulb+=px(x,y,ROBOT_COL.B);else body+=px(x,y,ROBOT_COL[ch])}));
+  const arm=pts=>pts.map(([x,y],i)=>px(x,y,i===pts.length-1?'#5d636b':ROBOT_COL.A)).join('');
+  const eyesO=[[4,6],[5,6],[4,7],[5,7],[10,6],[11,6],[10,7],[11,7]].map(([x,y])=>px(x,y,'#57f0ff')).join('')+px(4,6,'#c9fbff')+px(10,6,'#c9fbff');
+  const eyesC=[[4,7],[5,7],[10,7],[11,7]].map(([x,y])=>px(x,y,'#57f0ff')).join('');
+  return `<svg class="robot ${cls}" viewBox="-0.5 -0.5 17 22" shape-rendering="crispEdges" role="img" aria-label="Pixelový robot"><g class="bob"><g class="bulb">${bulb}</g>${body}`+
+    `<g class="arm-l">${arm([[1,14],[0,15],[0,16],[0,17]])}</g><g class="arm-r">${arm([[14,14],[15,15],[15,16],[15,17]])}</g>`+
+    `<g class="arm-w" style="display:none">${arm([[14,14],[15,13],[15,12],[15,11]])}</g>`+
+    `<g class="eyes"><g class="eo">${eyesO}</g><g class="ec" style="display:none">${eyesC}</g></g></g></svg>`}
+function wakeRobots(){
+  const bots=$$('svg.robot');
+  bots.forEach(svg=>{
+    const eo=$('.eo',svg),ec=$('.ec',svg),aw=$('.arm-w',svg),ar=$('.arm-r',svg);
+    const blink=()=>{eo.style.display='none';ec.style.display='';setTimeout(()=>{eo.style.display='';ec.style.display='none'},140);setTimeout(blink,2600+Math.random()*3200)};
+    if(!reduce)setTimeout(blink,1200+Math.random()*2000);
+    svg.wave=()=>{if(svg.waving)return;svg.waving=1;let n=0;const f=()=>{const up=n%2===0;aw.style.display=up?'':'none';ar.style.display=up?'none':'';if(++n<6)setTimeout(f,220);else svg.waving=0};f()};
+    svg.addEventListener('click',()=>svg.wave());
+  });
+  window.addEventListener('pointermove',e=>{for(const svg of bots){const r=svg.getBoundingClientRect();if(!r.width)continue;
+    const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height*.33),d=Math.hypot(dx,dy)||1;
+    const mx=d<r.width*.4?0:Math.round(dx/d*1.4),my=d<r.width*.4?0:Math.round(dy/d*1.2);
+    $('.eyes',svg).setAttribute('transform',`translate(${clamp(mx,-1,1)} ${clamp(my,-1,1)})`)}},{passive:true});
+}
+
+/* ---------- terminal welcome box + agent run ---------- */
+function welcomeBox(o){
+  const act=o.activity.map(([t,s])=>`<div class="row"><span>${t}</span><span>${s}</span></div>`).join('');
+  const nws=o.news.map(s=>`<div>${s}</div>`).join('');
+  return `<div class="welcome"><span class="lbl">fin-agent v2.0.0</span>
+    <div class="l"><b>${o.hello}</b>${robotSVG(o.cls||'')}<small>${o.meta}<br>${o.path}</small></div>
+    <div class="r"><h4>Nedávná aktivita</h4><div>${act}<div class="dim">… /resume pro víc</div></div>
+    <h4>${o.newsTitle||'Co je nového'}</h4><div>${nws}</div></div></div>`}
+function agentRun(el,cfg){
+  el.innerHTML=welcomeBox(cfg.box)+`<div class="tline"><span class="p">&gt;</span> <span class="typed"></span><span class="cursor"></span></div><div class="steps"></div>`;
+  const typed=$('.typed',el),steps=$('.steps',el),cur=$('.cursor',el);
+  let run=0;
+  const play=()=>{const id=++run;typed.textContent='';steps.innerHTML='';cur.style.display='';
+    let i=0;const txt=cfg.prompt;
+    const type=()=>{if(id!==run)return;i=Math.min(txt.length,i+(reduce?txt.length:3));typed.textContent=txt.slice(0,i);if(i<txt.length)setTimeout(type,14);else{cur.style.display='none';setTimeout(()=>next(0),400)}};
+    const next=k=>{if(id!==run||k>=cfg.steps.length){cfg.onDone&&id===run&&cfg.onDone();return}
+      const s=cfg.steps[k];const d=document.createElement('div');d.className='step';
+      d.innerHTML=`<div>${s.t}${s.bar?`<div class="pbar"><span class="tr"><i></i></span><em>${s.bar[0]}</em><span style="color:#8e8e92">${s.bar[1]}</span></div>`:''}${s.sub?`<span class="sub">└ ${s.sub}</span>`:''}</div>`;
+      steps.appendChild(d);requestAnimationFrame(()=>{d.classList.add('on');const b=$('.tr i',d);if(b)setTimeout(()=>b.style.width='100%',60)});
+      setTimeout(()=>{d.classList.add('done');next(k+1)},reduce?0:(s.bar?1200:700))};
+    type()};
+  onVisible(el,play,.35);
+  return play;
+}
+function setupReveal(){const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.12});$$('.reveal').forEach(n=>io.observe(n))}
+
+/* label stacked table cells for narrow screens */
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
+
+$$('.brand-bot').forEach(n=>n.innerHTML=robotSVG());
+
+const DATA={"asof":"2026-11-27","dates":["2025-12-05","2025-12-12","2025-12-19","2025-12-26","2026-01-02","2026-01-09","2026-01-16","2026-01-23","2026-01-30","2026-02-06","2026-02-13","2026-02-20","2026-02-27","2026-03-06","2026-03-13","2026-03-20","2026-03-27","2026-04-02","2026-04-10","2026-04-17","2026-04-24","2026-05-01","2026-05-08","2026-05-15","2026-05-22","2026-05-29","2026-06-05","2026-06-12","2026-06-18","2026-06-26","2026-07-02","2026-07-10","2026-07-17","2026-07-24","2026-07-31","2026-08-07","2026-08-14","2026-08-21","2026-08-28","2026-09-04","2026-09-11","2026-09-18","2026-09-25","2026-10-02","2026-10-09","2026-10-16","2026-10-23","2026-10-30","2026-11-06","2026-11-13","2026-11-20","2026-11-27"],"px":{"SPY":[678.38,674.49,675.31,684.95,677.87,688.68,686.29,683.88,686.6,685.26,676.46,684.08,680.67,667.16,657.15,645.32,630.91,652.54,676.06,706.58,710.36,717.04,733.92,735.47,741.9,752.69,733.85,738.03,744.89,727.19,742.94,753.08,741.45,737.1,745.18,771.35,774.42,763.83,767.45,768.28,762.4,761.69,771.35,769.64,778.57,763.25,759.97,755.72,735.29,754.37,689.81,728.32],"NVDA":[181.98,174.61,180.57,190.08,188.41,184.43,185.79,187.23,190.68,184.98,182.38,189.38,176.78,177.4,179.84,172.31,167.14,176.98,188.2,201.22,207.79,198.0,214.71,224.81,214.84,210.66,204.87,204.96,210.45,192.31,194.61,210.72,202.58,206.6,200.52,223.7,224.9,214.47,217.3,230.1,218.29,222.27,225.07,233.95,229.28,214.13,210.96,204.64,186.64,162.85,125.53,150.49],"AMZN":[229.53,226.19,227.35,232.52,226.5,247.38,239.12,239.16,239.3,210.32,198.79,210.11,210.0,213.21,207.67,205.37,199.34,209.77,238.38,250.56,263.99,268.26,272.68,264.14,266.32,270.64,246.03,238.55,244.39,232.69,242.67,245.34,247.23,232.11,271.58,274.48,262.65,258.63,266.43,258.51,256.78,253.71,249.67,251.52,262.43,250.0,248.0,240.35,259.3,266.66,246.82,254.12],"GOOGL":[320.43,308.69,306.56,312.9,314.54,327.93,329.36,327.29,337.34,322.23,305.13,314.37,311.16,297.94,301.9,300.62,274.0,295.4,316.84,341.25,343.97,385.21,400.3,396.28,382.49,379.86,368.07,359.45,367.79,337.17,359.68,356.95,346.54,319.53,355.9,354.07,345.68,344.6,346.36,338.46,338.5,349.54,343.92,343.5,351.66,340.59,320.21,279.84,284.78,295.77,265.29,274.96],"INTC":[41.41,37.81,36.82,36.2,39.38,45.55,46.96,45.07,46.47,50.59,46.79,44.11,45.61,43.42,45.77,43.87,43.13,50.38,62.38,68.5,82.54,99.62,124.92,108.77,119.84,114.68,99.17,124.57,133.99,128.32,120.35,109.84,95.04,92.32,90.2,101.65,102.5,90.07,89.47,95.8,102.94,108.6,123.0,119.33,104.7,89.85,86.96,65.76,56.28,59.66,51.28,57.4],"UBER":[91.32,85.11,79.31,81.26,82.86,85.44,84.85,82.31,80.05,74.77,69.99,73.86,75.42,75.13,73.33,73.89,69.18,71.84,70.48,77.12,74.64,75.12,75.45,75.09,71.82,70.4,70.71,68.85,71.64,76.2,74.43,74.54,72.46,65.94,70.36,75.02,75.95,78.8,78.82,75.76,71.67,70.5,69.62,68.11,71.51,70.35,66.7,65.25,68.59,69.69,63.47,66.63],"VST":[166.18,169.09,162.06,160.93,164.48,165.61,165.84,159.39,157.63,148.97,170.71,170.62,173.1,157.93,158.23,145.58,155.01,150.73,154.27,162.97,163.86,154.81,147.28,139.26,155.8,159.75,148.31,147.58,163.26,163.22,150.8,158.6,155.19,163.11,147.95,140.36,147.89,135.99,136.87,149.06,148.14,140.44,138.46,140.02,161.48,152.02,140.16,138.37,124.8,133.01,115.25,122.65],"BE":[119.18,94.98,88.82,90.18,98.69,134.07,149.5,144.89,151.37,143.03,139.74,147.55,155.67,135.19,154.51,150.12,133.24,135.63,166.7,207.86,231.17,290.52,261.03,275.95,302.49,285.0,263.61,260.22,328.91,252.02,270.89,244.61,214.96,184.89,205.81,219.34,229.94,201.45,210.77,252.87,275.75,265.63,288.7,289.15,280.5,221.31,193.3,203.17,173.24,191.99,142.39,163.02]},"pelosi":[["WBD","Warner Bros. Discovery, Inc. - Series A Common Stock (WBD) [","ST","SELL","2026-10-07","2026-11-06",50001.0,100000.0,"SPOUSE"],["","REOF XXX, LLC [AB]","AB","BUY","2026-09-08","2026-10-02",500001.0,1000000.0,"SPOUSE"],["BE","Bloom Energy Corporation Class A Common Stock (BE) [OP]","OP","BUY","2026-07-28","2026-08-21",500001.0,1000000.0,"SPOUSE"],["BE","Bloom Energy Corporation Class A Common Stock (BE) [ST]","ST","BUY","2026-07-28","2026-08-21",500001.0,1000000.0,"SPOUSE"],["","REOF XXV, LLC [AB]","AB","BUY","2026-07-27","2026-08-21",500001.0,1000000.0,"SPOUSE"],["INTC","Intel Corporation - Common Stock (INTC) [ST]","ST","BUY","2026-07-24","2026-08-21",500001.0,1000000.0,"SPOUSE"],["INTC","Intel Corporation - Common Stock (INTC) [OP]","OP","BUY","2026-07-24","2026-08-21",250001.0,500000.0,"SPOUSE"],["BE","Bloom Energy Corporation Class A Common Stock (BE) [OP]","OP","BUY","2026-07-24","2026-08-21",1000001.0,5000000.0,"SPOUSE"],["BE","Bloom Energy Corporation Class A Common Stock (BE) [ST]","ST","BUY","2026-07-24","2026-08-21",1000001.0,5000000.0,"SPOUSE"],["UBER","Uber Technologies, Inc. Common Stock (UBER) [OP]","OP","BUY","2026-05-29","2026-06-23",500001.0,1000000.0,"SPOUSE"],["INTC","Intel Corporation - Common Stock (INTC) [OP]","OP","BUY","2026-05-29","2026-06-23",1000001.0,5000000.0,"SPOUSE"],["VST","Vistra Corp. Common Stock (VST) [ST]","ST","BUY","2026-01-16","2026-01-23",100001.0,250000.0,"SPOUSE"],["TEM","Tempus AI, Inc. - Class A Common Stock (TEM) [ST]","ST","BUY","2026-01-16","2026-01-23",50001.0,100000.0,"SPOUSE"],["NVDA","NVIDIA Corporation - Common Stock (NVDA) [ST]","ST","BUY","2026-01-16","2026-01-23",250001.0,500000.0,"SPOUSE"],["AMZN","Amazon.com, Inc. - Common Stock (AMZN) [ST]","ST","BUY","2026-01-16","2026-01-23",500001.0,1000000.0,"SPOUSE"],["GOOGL","Alphabet Inc. - Class A Common Stock (GOOGL) [ST]","ST","BUY","2026-01-16","2026-01-23",500001.0,1000000.0,"SPOUSE"],["AB","AllianceBernstein Holding L.P. Units (AB) [AB]","AB","BUY","2026-01-16","2026-01-23",1000001.0,5000000.0,"SPOUSE"],["VSNT","Versant Media Group, Inc. - Class A Common Stock (VSNT) [ST]","ST","OTHER","2026-01-02","2026-01-23",0.0,0.0,"SPOUSE"],["DIS","Walt Disney Company (DIS) [ST]","ST","SELL","2025-12-30","2026-01-23",1000001.0,5000000.0,"SPOUSE"],["PYPL","PayPal Holdings, Inc. - Common Stock (PYPL) [ST]","ST","SELL","2025-12-30","2026-01-23",250001.0,500000.0,"SPOUSE"],["NVDA","NVIDIA Corporation - Common Stock (NVDA) [OP]","OP","BUY","2025-12-30","2026-01-23",100001.0,250000.0,"SPOUSE"],["AAPL","Apple Inc. - Common Stock (AAPL) [ST]","ST","SELL","2025-12-30","2026-01-23",5000001.0,25000000.0,"SPOUSE"],["AAPL","Apple Inc. - Common Stock (AAPL) [OP]","OP","BUY","2025-12-30","2026-01-23",250001.0,500000.0,"SPOUSE"],["AMZN","Amazon.com, Inc. - Common Stock (AMZN) [OP]","OP","BUY","2025-12-30","2026-01-23",100001.0,250000.0,"SPOUSE"],["GOOGL","Alphabet Inc. - Class A Common Stock (GOOGL) [ST]","ST","SELL","2025-12-30","2026-01-23",1000001.0,5000000.0,"SPOUSE"],["GOOGL","Alphabet Inc. - Class A Common Stock (GOOGL) [OP]","OP","BUY","2025-12-30","2026-01-23",250001.0,500000.0,"SPOUSE"],["NVDA","NVIDIA Corporation - Common Stock (NVDA) [ST]","ST","SELL","2025-12-24","2026-01-23",1000001.0,5000000.0,"SPOUSE"],["AAPL","Apple Inc. - Common Stock (AAPL) [ST]","ST","SELL","2025-12-24","2026-01-23",5000001.0,25000000.0,"SPOUSE"],["AMZN","Amazon.com, Inc. - Common Stock (AMZN) [ST]","ST","SELL","2025-12-24","2026-01-23",1000001.0,5000000.0,"SPOUSE"],["AAPL","Apple Inc. - Common Stock (AAPL) [ST]","ST","SELL","2025-10-22","2025-10-24",100001.0,250000.0,"SPOUSE"],["","Matthews International Mutual Fund [OT]","OT","SELL","2025-06-20","2025-07-09",15001.0,50000.0,"SPOUSE"],["AVGO","Broadcom Inc. - Common Stock (AVGO) [ST]","ST","BUY","2025-06-20","2025-07-09",1000001.0,5000000.0,"SPOUSE"]],"greene":[["","US Treasury Bill [GS]","GS","BUY","2025-12-12","2025-12-16",100001.0,250000.0,"SELF"],["IBIT","iShares Bitcoin Trust ETF (IBIT) [ST]","ST","BUY","2025-11-21","2025-12-02",1001.0,15000.0,"SELF"],["","US Treasury Bill [GS]","GS","BUY","2025-11-13","2025-11-19",50001.0,100000.0,"SELF"],["PAYX","Paychex, Inc. - Common Stock (PAYX) [ST]","ST","BUY","2025-11-12","2025-11-13",15001.0,50000.0,"SELF"],["ADP","Automatic Data Processing, Inc. - Common Stock (ADP) [ST]","ST","BUY","2025-11-12","2025-11-13",15001.0,50000.0,"SELF"],["PG","Procter & Gamble Company (PG) [ST]","ST","BUY","2025-11-06","2025-11-07",15001.0,50000.0,"SELF"],["PANW","Palo Alto Networks, Inc. (PANW) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["OXY","Occidental Petroleum Corporation Common Stock (OXY) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["NFLX","Netflix, Inc. - Common Stock (NFLX) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["MSFT","Microsoft Corporation - Common Stock (MSFT) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["MELI","MercadoLibre, Inc. - Common Stock (MELI) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["KMI","Kinder Morgan, Inc. Common Stock (KMI) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["IBIT","iShares Bitcoin Trust ETF - iShares Bitcoin Trust ETF (IBIT)","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["HD","Home Depot, Inc. (HD) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["CVX","Chevron Corporation Common Stock (CVX) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["CAH","Cardinal Health, Inc. Common Stock (CAH) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["BX","Blackstone Inc. Common Stock (BX) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["BRK.B","Berkshire Hathaway Inc. New Common Stock (BRK.B) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["AMGN","Amgen Inc. - Common Stock (AMGN) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["AMZN","Amazon.com, Inc. - Common Stock (AMZN) [ST]","ST","BUY","2025-10-24","2025-10-28",1001.0,15000.0,"SELF"],["XMEX","Xemex Group Inc. Common stock (XMEX) [ST]","ST","BUY","2025-10-15","2025-10-20",1001.0,15000.0,"SELF"],["TSLA","Tesla, Inc. - Common Stock (TSLA) [ST]","ST","BUY","2025-10-15","2025-10-20",1001.0,15000.0,"SELF"],["NVO","Novo Nordisk A/S Common Stock (NVO) [ST]","ST","BUY","2025-10-15","2025-10-20",1001.0,15000.0,"SELF"],["IBIT","iShares Bitcoin Trust ETF - iShares Bitcoin Trust ETF (IBIT)","ST","BUY","2025-10-15","2025-10-20",1001.0,15000.0,"SELF"],["EXC","Exelon Corporation (EXC) [ST]","ST","BUY","2025-10-15","2025-10-20",1001.0,15000.0,"SELF"],["AMZN","Amazon.com, Inc. - Common Stock (AMZN) [ST]","ST","BUY","2025-10-15","2025-10-20",1001.0,15000.0,"SELF"],["ADBE","Adobe Inc. - Common Stock (ADBE) [ST]","ST","BUY","2025-10-15","2025-10-20",1001.0,15000.0,"SELF"],["UPS","United Parcel Service, Inc. Common Stock (UPS) [ST]","ST","BUY","2025-10-09","2025-10-20",1001.0,15000.0,"SELF"],["IBIT","iShares Bitcoin Trust ETF - iShares Bitcoin Trust ETF (IBIT)","ST","BUY","2025-10-09","2025-10-20",1001.0,15000.0,"SELF"],["AMZN","Amazon.com, Inc. - Common Stock (AMZN) [ST]","ST","BUY","2025-10-09","2025-10-20",1001.0,15000.0,"SELF"],["","US TREASURY BILL 09/03/2025 [GS]","GS","BUY","2025-09-11","2025-09-27",100001.0,250000.0,"SELF"],["MS","Morgan Stanley Common Stock (MS) [ST]","ST","BUY","2025-09-11","2025-09-27",1001.0,15000.0,"SELF"],["IBIT","iShares Bitcoin Trust ETF - iShares Bitcoin Trust ETF (IBIT)","ST","BUY","2025-09-11","2025-09-27",1001.0,15000.0,"SELF"],["GS","Goldman Sachs Group, Inc. (GS) [ST]","ST","BUY","2025-09-11","2025-09-27",1001.0,15000.0,"SELF"],["DUK","Duke Energy Corporation (DUK) [ST]","ST","BUY","2025-09-11","2025-09-27",1001.0,15000.0,"SELF"],["DLR","Digital Realty Trust, Inc. Common Stock (DLR) [ST]","ST","BUY","2025-09-11","2025-09-27",1001.0,15000.0,"SELF"],["CRWD","CrowdStrike Holdings, Inc. - Class A Common Stock (CRWD) [ST","ST","BUY","2025-09-11","2025-09-27",1001.0,15000.0,"SELF"],["ASML","ASML Holding N.V. - New York Registry Shares (ASML) [ST]","ST","BUY","2025-09-11","2025-09-27",1001.0,15000.0,"SELF"],["AMGN","Amgen Inc. - Common Stock (AMGN) [ST]","ST","BUY","2025-09-11","2025-09-27",1001.0,15000.0,"SELF"],["GOOG","Alphabet Inc. - Class C Capital Stock (GOOG) [ST]","ST","BUY","2025-09-11","2025-09-27",1001.0,15000.0,"SELF"],["ADBE","Adobe Inc. - Common Stock (ADBE) [ST]","ST","BUY","2025-09-11","2025-09-27",1001.0,15000.0,"SELF"]],"inst":{"NVDA":{"sum":{"total_institutional_holders":"6397","holders_with_increased_holdings":"3325","holders_with_decreased_holdings":"2658","holders_with_unchanged_holdings":"414","total_institutional_ownership_percentage":"80%","shares_with_increased_holdings":"606833886","shares_with_decreased_holdings":"467820068"},"top":[["VANGUARD GROUP INC",2266683275,43149475,"1.94%","2025-12-31"],["BLACKROCK",1940885915,-1032471,"-0.05%","2026-09-30"],["VANGUARD CAPITAL MANAGEMENT LLC",1540600742,-215616,"-0.01%","2026-09-30"],["STATE STREET CORP",1025075347,15291910,"1.51%","2026-09-30"],["FMR LLC",932807820,-93243728,"-9.09%","2026-09-30"],["GEODE CAPITAL MANAGEMENT",613740577,7524085,"1.24%","2026-09-30"],["VANGUARD PORTFOLIO MANAGEMENT LLC",512235499,-5581450,"-1.08%","2026-09-30"],["JPMORGAN CHASE & CO",462163595,12759017,"2.84%","2026-09-30"],["PRICE T ROWE ASSOCIATES INC",369829781,-272907,"-0.07%","2026-06-30"],["MORGAN STANLEY",362006252,5586163,"1.57%","2026-09-30"]],"buy":[["DEKABANK DEUTSCHE GIROZENTRALE",24004994,20798082,"648.54%","2026-09-30"],["STATE STREET CORP",1025075347,15291910,"1.51%","2026-09-30"],["JPMORGAN CHASE & CO",462163595,12759017,"2.84%","2026-09-30"],["BARCLAYS PLC",73401778,12603808,"20.73%","2026-09-30"],["JANE STREET GROUP",23826752,12021142,"101.83%","2026-09-30"],["GQG PARTNERS LLC",14036523,11086771,"375.85%","2026-09-30"],["BNP PARIBAS FINANCIAL MARKETS",43834670,10598114,"31.89%","2026-09-30"],["CAPITAL RESEARCH GLOBAL INVESTORS",212285219,9544799,"4.71%","2026-09-30"]],"sell":[["FMR LLC",932807820,-93243728,"-9.09%","2026-09-30"],["CAPITAL WORLD INVESTORS",88822582,-20306821,"-18.61%","2026-09-30"],["CAPITAL INTERNATIONAL INVESTORS",82801767,-10150243,"-10.92%","2026-09-30"],["HEALTHCARE OF ONTARIO PENSION PLAN TRUST",12459603,-9648754,"-43.64%","2026-09-30"],["INVESCO LTD.",320718984,-8874504,"-2.69%","2026-09-30"],["CITIGROUP INC",53424815,-7877452,"-12.85%","2026-09-30"]]},"BE":{"sum":{"total_institutional_holders":"1575","holders_with_increased_holdings":"922","holders_with_decreased_holdings":"534","holders_with_unchanged_holdings":"119","total_institutional_ownership_percentage":"96%","shares_with_increased_holdings":"67010955","shares_with_decreased_holdings":"37324624"},"top":[["BLACKROCK",24596598,6154262,"33.37%","2026-09-30"],["VANGUARD GROUP INC",20853477,45557,"0.22%","2025-12-31"],["VANGUARD CAPITAL MANAGEMENT LLC",18782962,6700515,"55.46%","2026-09-30"],["AMERIPRISE FINANCIAL INC",18134575,-4754452,"-20.77%","2026-06-30"],["GOLDMAN SACHS GROUP INC",13950652,4830139,"52.96%","2026-06-30"],["VANGUARD PORTFOLIO MANAGEMENT LLC",13338983,789380,"6.29%","2026-09-30"],["STATE STREET CORP",12400964,6085533,"96.36%","2026-09-30"],["MORGAN STANLEY",7745409,431994,"5.91%","2026-09-30"],["GEODE CAPITAL MANAGEMENT",7053417,3259971,"85.94%","2026-09-30"],["SITUATIONAL AWARENESS PARTNERS LP",6485408,6485408,"n/a","2026-03-31"]],"buy":[["VANGUARD CAPITAL MANAGEMENT LLC",18782962,6700515,"55.46%","2026-09-30"],["BLACKROCK",24596598,6154262,"33.37%","2026-09-30"],["STATE STREET CORP",12400964,6085533,"96.36%","2026-09-30"],["GEODE CAPITAL MANAGEMENT",7053417,3259971,"85.94%","2026-09-30"],["FMR LLC",4006407,2031441,"102.86%","2026-09-30"],["AMUNDI",2079615,1437554,"223.90%","2026-09-30"],["WT ASSET MANAGEMENT LTD",915291,915291,"n/a","2026-09-30"],["VANGUARD PORTFOLIO MANAGEMENT LLC",13338983,789380,"6.29%","2026-09-30"]],"sell":[["JANE STREET GROUP",898544,-3269910,"-78.44%","2026-09-30"],["JPMORGAN CHASE & CO",5367402,-2718491,"-33.62%","2026-09-30"],["HRT FINANCIAL LP",0,-1983519,"-100.00%","2026-09-30"],["QUBE RESEARCH & TECHNOLOGIES LTD",3895,-1468245,"-99.73%","2026-09-30"],["MARSHALL WACE",528375,-1090579,"-67.36%","2026-09-30"],["BNP PARIBAS FINANCIAL MARKETS",698714,-798930,"-53.35%","2026-09-30"]]},"INTC":{"sum":{"total_institutional_holders":"3977","holders_with_increased_holdings":"2025","holders_with_decreased_holdings":"1439","holders_with_unchanged_holdings":"513","total_institutional_ownership_percentage":"80%","shares_with_increased_holdings":"468668162","shares_with_decreased_holdings":"137489083"},"top":[["BLACKROCK",460492943,34013981,"7.98%","2026-09-30"],["VANGUARD GROUP INC",404522308,13692624,"3.50%","2025-12-31"],["VANGUARD CAPITAL MANAGEMENT LLC",309290682,24060499,"8.44%","2026-09-30"],["STATE STREET CORP",223326623,6476948,"2.99%","2026-09-30"],["INVESCO LTD.",169821684,11918794,"7.55%","2026-09-30"],["NVIDIA CORP",161082488,-53694144,"-25.00%","2026-09-30"],["GEODE CAPITAL MANAGEMENT",119071798,8731941,"7.91%","2026-09-30"],["CAPITAL RESEARCH GLOBAL INVESTORS",105887008,32137125,"43.58%","2026-09-30"],["FMR LLC",101067636,6635882,"7.03%","2026-09-30"],["VANGUARD PORTFOLIO MANAGEMENT LLC",99360137,9964162,"11.15%","2026-09-30"]],"buy":[["BLACKROCK",460492943,34013981,"7.98%","2026-09-30"],["CAPITAL RESEARCH GLOBAL INVESTORS",105887008,32137125,"43.58%","2026-09-30"],["VANGUARD CAPITAL MANAGEMENT LLC",309290682,24060499,"8.44%","2026-09-30"],["BARCLAYS PLC",40867315,19394497,"90.32%","2026-09-30"],["ASSENAGON ASSET MANAGEMENT S.A.",30214769,14063302,"87.07%","2026-09-30"],["INVESCO LTD.",169821684,11918794,"7.55%","2026-09-30"],["D. E. SHAW & CO.",18478090,10087922,"120.23%","2026-09-30"],["DRAGONEER INVESTMENT GROUP",10000000,10000000,"n/a","2026-09-30"]],"sell":[["NVIDIA CORP",161082488,-53694144,"-25.00%","2026-09-30"],["JANE STREET GROUP",641172,-6671768,"-91.23%","2026-09-30"],["NATIONAL BANK OF CANADA",4211759,-4545150,"-51.90%","2026-09-30"],["QUBE RESEARCH & TECHNOLOGIES LTD",813556,-3928064,"-82.84%","2026-09-30"],["VALUE ALIGNED RESEARCH ADVISORS",2800077,-3545623,"-55.87%","2026-09-30"],["WALLEYE TRADING LLC",80542,-3368256,"-97.67%","2026-09-30"]]}}};
+const DT=DATA.dates,PX=DATA.px,N=DT.length;
+const idxOn=d=>{for(let i=0;i<N;i++)if(DT[i]>=d)return i;return -1};
+const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const fmtD=d=>{const[y,m,x]=d.split('-');return`${+x}. ${+m}. ${y}`};
+const mid=t=>(t[6]+t[7])/2;
+let S={sz:'flat',tm:'filed',opt:true,sells:true};
+function simulate(){const P=DATA.pelosi.filter(t=>t[0]&&PX[t[0]]&&t[4]>='2026-01-01'),buys=P.filter(t=>t[3]==='BUY'&&(t[2]==='ST'||(S.opt&&t[2]==='OP')));
+  const pos=buys.map(t=>{const d=S.tm==='filed'?t[5]:t[4],i=idxOn(d);const sell=S.sells?P.find(s=>s[0]===t[0]&&s[3]==='SELL'&&s[5]>t[5]):null;const j=sell?idxOn(sell[5]):N-1;
+    const amt=S.sz==='flat'?1000:mid(t)/1000,px=PX[t[0]],b=px[i],e=px[j],sb=PX.SPY[i],se=PX.SPY[j];return{t,i,j,amt,b,e,sb,se,ret:e/b-1,sret:se/sb-1,sold:!!sell,lag:dd(t[4],t[5])}}).filter(p=>p.i>=0&&p.b);
+  const curve=DT.map((_,k)=>{let c=0,s=0;pos.forEach(p=>{if(k<p.i)return;const kk=Math.min(k,p.j);c+=p.amt*PX[p.t[0]][kk]/p.b;s+=p.amt*PX.SPY[kk]/p.sb});return[c,s]});
+  const inv=pos.reduce((a,p)=>a+p.amt,0);return{pos,curve,inv}}
+function render(){const R=simulate(),f=R.curve.at(-1),inv=R.inv;
+  $('#r1').textContent=usd(f[0]);$('#r1').style.color=f[0]>=inv?'#3ddc84':'#ff5c7a';$('#r1e').textContent=`vloženo ${usd(inv)} · ${sgn((f[0]/inv-1)*100,1,' %')}`;
+  $('#r2').textContent=usd(f[1]);$('#r2e').textContent=sgn((f[1]/inv-1)*100,1,' %');const df=(f[0]-f[1])/inv*100;$('#r3').textContent=sgn(df,1,' p.b.');$('#r3').style.color=df>=0?'#3ddc84':'#ff5c7a';
+  $('#pos').innerHTML=R.pos.map(p=>`<tr><td><b>${esc(p.t[0])}</b></td><td>${p.t[2]==='OP'?'opce → akcie':'akcie'}</td><td>${fmtD(p.t[4])}</td><td>${fmtD(p.t[5])}</td><td class="r">${p.lag} dní</td><td class="r">${usd(p.amt)}</td>
+    <td class="r">${nf(p.b,2)} <small style="color:var(--muted)">${fmtD(DT[p.i])}</small></td><td class="r">${nf(p.e,2)}${p.sold?' <small style="color:var(--muted)">prodáno</small>':''}</td><td class="r ${p.ret>=0?'up':'dn'}">${sgn(p.ret*100,1,' %')}</td><td class="r ${p.sret>=0?'up':'dn'}">${sgn(p.sret*100,1,' %')}</td></tr>`).join('');
+  LR=R;drawEq();return R}
+const eEl=$('#eq');let LR=null;
+const drawEq=fig(eEl,(W,H,R0)=>{const R=LR=(R0&&R0.curve)?R0:LR;if(!R)return;const c=R.curve,s0=c.findIndex(v=>v[0]>0),cv=c.slice(s0),l=56,r=12,t=12,b=26,all=cv.flat(),lo=Math.min(...all)*.95,hi=Math.max(...all)*1.03;
+  const x=i=>l+(W-l-r)*i/(cv.length-1),y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo)),pa=cv.map((v,i)=>[x(i),y(v[0])]),pb=cv.map((v,i)=>[x(i),y(v[1])]);let g='';
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="#163826"/><text x="${l-8}" y="${y(v)+4}" fill="#7fae93" font-size="11" text-anchor="end">$${v>=1e6?nf(v/1e6,1)+'M':v>=1e4?nf(v/1e3,0)+'k':nf(v/1e3,1)+'k'}</text>`}
+  const mo=[];for(let i=0;i<cv.length;i++){const d=DT[s0+i];if(i===0||d.slice(5,7)!==DT[s0+i-1].slice(5,7))mo.push([i,+d.slice(5,7)])}
+  g+=mo.filter((_,k)=>W>520||k%2===0).map(([i,m])=>`<text x="${x(i)}" y="${H-6}" fill="#7fae93" font-size="11">${['','led','úno','bře','dub','kvě','čvn','čvc','srp','zář','říj','lis','pro'][m]}</text>`).join('');
+  eEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="Plus Jakarta Sans,sans-serif">${g}<path d="${line(pa)}L${pa.at(-1)[0]},${H-b}L${l},${H-b}Z" fill="#3ddc84" opacity=".08"/><path d="${line(pb)}" fill="none" stroke="#9cc7ae" stroke-width="2" stroke-dasharray="5 5"/><path d="${line(pa)}" fill="none" stroke="#3ddc84" stroke-width="2.6"/><circle cx="${pa.at(-1)[0]}" cy="${pa.at(-1)[1]}" r="5" fill="#3ddc84"/></svg>`});
+function seg(id,key){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));LR=render();drawEq()})}
+seg('#sz','sz');seg('#tm','tm');$('#opt').addEventListener('change',e=>{S.opt=e.target.checked;LR=render();drawEq()});$('#sells').addEventListener('change',e=>{S.sells=e.target.checked;LR=render();drawEq()});
+
+/* feed + all */
+const ALL=[...DATA.pelosi.map(t=>['P',...t]),...DATA.greene.map(t=>['G',...t])].sort((a,b)=>b[6]<a[6]?-1:b[6]>a[6]?1:0);
+const amt=t=>t[7]?`${usd(Math.round(t[7]))}–${usd(t[8])}`:'—';
+const who={P:'Pelosi',G:'Greene'};
+function renderAll(){const p=$('#fp').value,ty=$('#ft').value,L=ALL.filter(t=>(p==='all'||t[0]===p)&&(ty==='all'||t[4]===ty));$('#fc').textContent=L.length+' obchodů';
+  $('#all').innerHTML=L.map(t=>`<tr><td>${who[t[0]]}</td><td><span class="pill ${t[4]==='BUY'||t[4]==='SELL'?t[4]:'OTHER'}">${t[4]==='BUY'?'NÁKUP':t[4]==='SELL'?'PRODEJ':'JINÉ'}</span></td><td><b>${esc(t[1]||'—')}</b></td><td style="white-space:normal;min-width:200px">${esc(t[2])}</td><td>${fmtD(t[5])}</td><td>${fmtD(t[6])}</td><td class="r">${amt(t)}</td></tr>`).join('')}
+$('#fp').addEventListener('change',renderAll);$('#ft').addEventListener('change',renderAll);
+const feedL=ALL.filter(t=>t[1]).slice(0,24);let fi=0;
+function pushFeed(){const t=feedL[fi%feedL.length];fi++;const d=document.createElement('div');d.className='fl';
+  d.innerHTML=`<span class="d">${fmtD(t[6])}</span><span class="${t[4]==='BUY'?'b':'s'}">${t[4]==='BUY'?'NÁKUP':'PRODEJ'}</span><span class="tk">${esc(t[1])}</span><span>${who[t[0]]}${t[3]==='OP'?' · opce':''}</span><span class="a">${t[8]?'do '+usd(t[8]):''}</span>`;
+  const f=$('#feed');f.prepend(d);while(f.children.length>9)f.lastChild.remove()}
+for(let k=0;k<8;k++){pushFeed()}fi=8;
+let fv=false;new IntersectionObserver(es=>{fv=es[0].isIntersecting}).observe($('#feed'));if(!reduce)setInterval(()=>{if(fv&&!document.hidden){fi=fi%feedL.length;pushFeed()}},2200);
+
+/* funds */
+function renderFund(s){const F=DATA.inst[s],m=F.sum,inc=+m.holders_with_increased_holdings,dec=+m.holders_with_decreased_holdings,un=+m.holders_with_unchanged_holdings,tot=inc+dec+un;
+  $('#fsum').innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><b style="font-size:19px">${s}: ${nf(+m.total_institutional_holders)} fondů drží ${esc(m.total_institutional_ownership_percentage)} akcií</b><span>${inc>dec?'<span class="up">Fondy spíš přikupují</span>':'<span class="dn">Fondy spíš prodávají</span>'}</span></div>
+   <div class="meter"><i style="width:${inc/tot*100}%"></i><i style="width:${un/tot*100}%"></i><i style="width:${dec/tot*100}%"></i></div>
+   <small style="color:var(--muted)">přikoupilo ${nf(inc)} · beze změny ${nf(un)} · prodalo ${nf(dec)} fondů · čistě ${sgn((+m.shares_with_increased_holdings-+m.shares_with_decreased_holdings)/1e6,1,' mil. akcií')}</small>`;
+  const row=h=>`<tr><td style="white-space:normal">${esc(h[0])}</td><td class="r ${h[2]>=0?'up':'dn'}">${sgn(h[2]/1e6,2,' mil.')}</td><td class="r">${esc(h[3])}</td></tr>`;
+  $('#fb').innerHTML=F.buy.map(row).join('');$('#fsl').innerHTML=F.sell.map(row).join('');
+  $('#ftop').innerHTML=F.top.map(h=>`<tr><td style="white-space:normal">${esc(h[0])}</td><td class="r">${nf(h[1]/1e6,1)} mil.</td><td class="r ${h[2]>=0?'up':'dn'}">${esc(h[3])}</td><td>${fmtD(h[4])}</td></tr>`).join('')}
+$('#fs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#fs button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderFund(b.dataset.v)});
+
+/* init */
+renderAll();renderFund('NVDA');LR=render();
+const base=LR,fin=base.curve.at(-1),lags=DATA.pelosi.filter(t=>t[4]>='2026-01-01').map(t=>dd(t[4],t[5]));
+$('#h1').textContent=sgn((fin[0]/base.inv-1)*100,1,' %');$('#h1').style.color=fin[0]>=base.inv?'#3ddc84':'#ff5c7a';$('#h2').textContent=sgn((fin[1]/base.inv-1)*100,1,' %');
+$('#h3').textContent=Math.round(lags.reduce((a,b)=>a+b,0)/lags.length)+' dní';
+const tk=[...new Set(base.pos.map(p=>p.t[0]))];
+$('#cvCz').textContent=`Postavil jsem nástroj, který z veřejných hlášení sleduje obchody amerických kongresmanů a 13F hlášení fondů a backtestuje jejich kopírování: ${base.pos.length} obchodů v ${tk.length} titulech, nákup až po zveřejnění, srovnání s S&P 500 (${sgn((fin[0]/base.inv-1)*100,1,' %')} vs ${sgn((fin[1]/base.inv-1)*100,1,' %')}) a vyčíslení ceny zpoždění.`;
+$('#cvEn').textContent=`Built a tool that tracks US congressional trade disclosures and 13F fund filings and backtests copying them: ${base.pos.length} trades across ${tk.length} tickers entered only after public disclosure, benchmarked against the S&P 500 (${sgn((fin[0]/base.inv-1)*100,1,'%')} vs ${sgn((fin[1]/base.inv-1)*100,1,'%')}), with the cost of disclosure lag quantified.`;
+agentRun($('#hub'),{box:{hello:'Radar zapnutý',meta:'projekt 4 · copy trader',path:'~/copy-trader',
+  activity:[['dnes','Načteno 73 zveřejnění'],['dnes','13F: NVDA · BE · INTC']],newsTitle:'Sleduju',news:['Nancy Pelosi <span class="dim">(D, CA)</span>','Marjorie Taylor Greene <span class="dim">(R, GA)</span>','13F hlášení fondů']},
+  prompt:'najdi nové obchody politiků a fondů a spočítej, jak by dopadla kopie',
+  steps:[{t:`Čtu hlášení Kongresu — ${ALL.length} obchodů`},{t:'Stahuju ceny a 13F',bar:['8/8',' NVDA · AMZN · GOOGL · INTC · BE · UBER · VST · SPY']},
+    {t:`Kopie Pelosi od ledna 2026: ${$('#h1').textContent}`,sub:`SPY za stejných podmínek ${$('#h2').textContent}`}]});
+const replay=agentRun($('#ag'),{box:{hello:'Vítej zpět!',meta:'projekt 4 · copy trader',path:'~/copy-trader',activity:[['dnes','Uložena data Alpha Vantage']],news:['/agents pro subagenty']},
+  prompt:'@copy_trader_prompt.pdf — Pelosi a Greene, posledních 12 měsíců',
+  steps:[{t:`Stahuju obchody — ${ALL.length} zveřejnění`},{t:'Backtest kopírování',bar:[`${base.pos.length}/${base.pos.length}`,' nákup po zveřejnění · SPY benchmark']},{t:'Write(<u>copy_trader_report.xlsx</u>)',sub:'pozice · graf kopie vs SPY · 13F · omezení'}]});
+$('#replay').addEventListener('click',replay);
+$('#copyP').addEventListener('click',e=>copyText(e.currentTarget,$('#ptext').textContent));
+$$('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyText(b,$('#'+b.dataset.copy).textContent)));
+wakeRobots();setupReveal();
+}</script>
+</body></html>
