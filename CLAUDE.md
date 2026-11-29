@@ -2,7 +2,7 @@
 
 Statický web (HTML/CSS/JS bez frameworku a bez npm) pro studenta financí. Vznikl podle Instagram reelu „3 AI finance projekty“ a je publikovaný jako artefakt na claude.ai: https://claude.ai/artifact/LyFpkVLGDUxNTEpEofw81y
 
-Repozitář: https://github.com/dv7kjkk6kd-star/fin-agent (web: https://dv7kjkk6kd-star.github.io/fin-agent/)
+Repozitář: https://github.com/dv7kjkk6kd-star/fin-agent (veřejný) (web: https://dv7kjkk6kd-star.github.io/fin-agent/)
 
 Uživatel píše česky, takže odpovídej česky. Text v UI je česky, názvy projektů a finanční termíny jsou anglicky.
 
