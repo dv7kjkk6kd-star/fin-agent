@@ -12,6 +12,9 @@ Uživatel píše česky, takže odpovídej česky. Text v UI je česky, názvy p
 build.py            sestaví out/*.html ze src/ (vloží společné CSS/JS, horní lištu a data)
 src/common.css      společné styly (okna, terminál, robot, karty s promptem, CV odrážky)
 src/common.js       pomocné funkce, pixelový robot (robotSVG, wakeRobots), agentRun, fig(), countUp
+src/fx.css, fx.js   vrstva efektů (web-z-inspirace): paleta, písma Fontshare, kurzor, magnet, konfety, tilt, kawai animace, téma, wow pás podstránek
+src/static/         ikony a OG obrázek, build je kopíruje do out/
+404.html            stránka 404 pro GitHub Pages
 src/index.src.html      rozcestník: terminál s robotem nahoře a 4 klikací karty
 src/earnings.src.html   1. Earnings Call Analyzer
 src/portfolio.src.html  2. Portfolio Rebalancer
@@ -37,7 +40,9 @@ Značky v šablonách:
 - `/*@JS@*/` vloží common.js.
 - `/*@DATA@*/` vloží data.json.
 
-Novou stránku přidáš do seznamu `PAGES` v build.py.
+Novou stránku přidáš do seznamu `PAGES` v build.py. Build sám vloží kartu „Další →“, pager a šipky ← →, wordmark do patičky a `data-page` na body (podle něj fx.js kreslí wow pás pod titulkem).
+
+Design (12/2026): krémová #fbf5e6 a navy #0a1440, smaragdová #00c27a, modrá #2f5bff, limetka #c8ff3d, jantar #ffb020. Nadpisy Clash Display, text Satoshi (Fontshare, každé písmo vlastním odkazem, kombinovaný dotaz vrací jiný font), terminály JetBrains Mono. Proměnná `--a` je barva karet, úhel obíhajícího světla je `--ba`.
 
 ## Pravidla, která jsme dodržovali
 

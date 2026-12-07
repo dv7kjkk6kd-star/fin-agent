@@ -1,7 +1,7 @@
 /* ---------- shared helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nf=(v,d=0)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const nf=(v,d=0)=>Number(v).toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
 const usd=(v,d=0)=>(v<0?'−':'')+'$'+nf(Math.abs(v),d);
 const sgn=(v,d=1,suf='')=>{if(Math.abs(v)<.5*10**-d)v=0;return(v>0?'+':v<0?'−':'')+nf(Math.abs(v),d)+suf};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
