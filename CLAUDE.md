@@ -1,4 +1,4 @@
-# fin-agent – 4 finance projekty
+# fin-agent – 5 finance projektů
 
 Statický web (HTML/CSS/JS bez frameworku a bez npm) pro studenta financí. Vznikl podle Instagram reelu „3 AI finance projekty“ a je publikovaný jako artefakt na claude.ai: https://claude.ai/artifact/LyFpkVLGDUxNTEpEofw81y
 
@@ -15,15 +15,17 @@ src/common.js       pomocné funkce, pixelový robot (robotSVG, wakeRobots), age
 src/fx.css, fx.js   vrstva efektů (web-z-inspirace): paleta, písma Fontshare, kurzor, magnet, konfety, tilt, kawai animace, téma, wow pás podstránek
 src/static/         ikony a OG obrázek, build je kopíruje do out/
 404.html            stránka 404 pro GitHub Pages
-src/index.src.html      rozcestník: terminál s robotem nahoře a 4 klikací karty
+src/index.src.html      rozcestník: terminál s robotem nahoře a 5 klikacích karet
 src/earnings.src.html   1. Earnings Call Analyzer
 src/portfolio.src.html  2. Portfolio Rebalancer
 src/fraud.src.html      3. Fraud Detector
 src/copy.src.html       4. Copy Trader (obchody politiků a fondů, data z data/data.json)
+src/traders.src.html    5. Copy Traders (krypto tradeři ve stylu appky FOMO, data z data/traders.json)
 out/                hotové stránky, každá je samostatná (vše inline)
 data/data.json      kompaktní data pro Copy Trader (vkládá se na místo /*@DATA@*/)
 data/raw/           surové odpovědi Alpha Vantage (obchody Kongresu, týdenní ceny, 13F)
 scripts/mkdata.py   z data/raw vyrobí data/data.json
+scripts/mktraders.py stáhne veřejná data Hyperliquid do data/raw/hl/ a vyrobí data/traders.json (--cached jen přepočítá)
 ```
 
 ## Build a náhled
@@ -39,6 +41,7 @@ Značky v šablonách:
 - `<!--@TOPBAR@-->` vloží navigaci.
 - `/*@JS@*/` vloží common.js.
 - `/*@DATA@*/` vloží data.json.
+- `/*@TRADERS@*/` vloží traders.json.
 
 Novou stránku přidáš do seznamu `PAGES` v build.py. Build sám vloží kartu „Další →“, pager a šipky ← →, wordmark do patičky a `data-page` na body (podle něj fx.js kreslí wow pás pod titulkem).
 
@@ -60,6 +63,8 @@ Design (12/2026): krémová #fbf5e6 a navy #0a1440, smaragdová #00c27a, modrá 
 2. **Portfolio:** parser portfolia zadaného běžnou řečí, editor, PORT terminál, dashboard, terminál REBALANCE s tlačítky BUY a SELL a JSON návrh (obchody, metriky před a po, kontrola omezení). Riziko počítají předpoklady podle třídy aktiv v `CLS` a `corr()`.
 3. **Fraud:** graf anomálií (klouzavé z-skóre), účetní kniha s lupou, kterou jde upravovat, Beneish M-Score, Altman Z-Score, DSO, DIO, DPO, akruály, Benford, rizikové skóre 0–100, rozpory mezi MD&A a čísly (pole `RULES`), případ Wirecard a report s pořadím firem.
 4. **Copy Trader:** skutečná data z Alpha Vantage ke 27. 11. 2026. Obchody 10 kongresmanů od 6/2025 (seznam v `scripts/mkdata_pols.py`), v simulaci se vybírá, koho kopírovat (nákupy od 1/2026, nákup po zveřejnění, proti SPY). 13F pro NVDA, BE a INTC. Výsledek Pelosi: kopie −21,8 % proti SPY +0,4 %. Greene a Bresnahan v roce 2026 akcie nekupovali, simulace je u nich prázdná.
+
+5. **Copy Traders:** skutečné veřejné účty z Hyperliquid (bez klíče) ke 12. 12. 2026. Bere 12 nejlepších a 4 nejhorší podle zisku za 30 dní, jen účty nad $200 000 a bez vulgárních přezdívek. Výnos kopie je denní zisk dělený hodnotou účtu den předtím, složený za 30 dní. Kroky s účtem pod $10 000 se vynechávají, protože vklady by výnos nafoukly. Proto stránka neukazuje složený výnos za celou dobu. Avatary jsou identikony generované z adresy. Sledování se ukládá do localStorage.
 
 ## Data pro Copy Trader
 

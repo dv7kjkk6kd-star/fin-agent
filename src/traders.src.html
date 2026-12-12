@@ -1,0 +1,269 @@
+<!DOCTYPE html><html lang="cs"><head><!--@HEAD:Copy Traders – kopírování krypto traderů@-->
+/* aplikace ve stylu sociálního tradingu (inspirace: FOMO z reelu, vlastní design) */
+.app{background:#0b0d1a;color:#e9ecff;font:14px/1.45 var(--sans)}
+.app .win-bar{background:#141833}
+.appg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);min-height:560px}
+.lb{border-right:1px solid #1f2547;padding:14px 10px 10px}
+.tabs{display:flex;gap:6px;padding:0 6px 12px}
+.tabs button{border:1px solid #262c55;background:#12162e;color:#aab2e6;border-radius:999px;min-height:36px;padding:0 14px;font-weight:700;font-size:13px}
+.tabs button[aria-pressed=true]{background:#c8ff3d;color:#0a1440;border-color:#c8ff3d}
+.lbh{display:flex;justify-content:space-between;align-items:center;padding:0 8px 10px;font-size:12px;color:#7d86c2;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.rows{max-height:520px;overflow:auto;scrollbar-width:thin}
+.row{display:grid;grid-template-columns:22px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 8px;border-radius:14px;cursor:pointer;transition:background .2s,transform .35s var(--bounce)}
+.row:hover{background:#151a38;transform:translateX(3px)}
+.row[aria-selected=true]{background:#1a2050;box-shadow:inset 0 0 0 1px #2f5bff}
+.row .rk{font:700 12px var(--mono);color:#7d86c2;text-align:center}
+.row:nth-child(1) .rk{color:#ffd166}.row:nth-child(2) .rk{color:#cfd6ff}.row:nth-child(3) .rk{color:#ffb38a}
+.av{width:40px;height:40px;border-radius:50%;overflow:hidden;background:#1d2350;flex:none}
+.av svg{display:block;width:100%;height:100%}
+.nm{min-width:0}.nm b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fol{margin-top:3px;border:1px solid #2c335f;background:#171c3d;color:#cfd6ff;border-radius:7px;font:700 11px var(--sans);padding:3px 9px;min-height:26px;transition:transform .3s var(--bounce)}
+.fol:hover{transform:scale(1.06)}
+.fol[aria-pressed=true]{background:#2f5bff;border-color:#2f5bff;color:#fff}
+.pn{text-align:right}.pn b{display:block;font:700 14px var(--mono)}
+.up2{color:#3ddc84}.dn2{color:#ff5c7a}
+.chips{display:flex;gap:3px;justify-content:flex-end;margin-top:4px}
+.chip{font:700 9.5px var(--mono);padding:2px 5px;border-radius:5px;background:#20264f;color:#cfd6ff}
+.chip.tf{background:#3b2a07;color:#ffcf6b}
+.pf{padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.pfh{display:flex;gap:14px;align-items:center}
+.pfh .av{width:56px;height:56px}
+.pfh h3{margin:0;font-size:22px;color:#fff}
+.pfh small{color:#7d86c2;font:12px var(--mono)}
+.pfh .fol{margin-left:auto;font-size:13px;padding:8px 16px;min-height:40px;border-radius:10px}
+.val b{font:600 clamp(32px,3.6vw,44px)/1 var(--display);font-variant-numeric:tabular-nums;color:#fff;letter-spacing:-.02em}
+.val span{display:block;margin-top:6px;font:600 13px var(--mono)}
+.pfc{position:relative;min-height:190px}
+.pfc svg{position:absolute;inset:0;width:100%;height:100%}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles div{background:#12162e;border:1px solid #1f2547;border-radius:12px;padding:9px 11px}
+.tiles small{display:block;color:#7d86c2;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tiles b{font:700 15px var(--mono);color:#fff}
+.notes{display:flex;flex-direction:column;gap:8px;max-height:236px;overflow:hidden;position:relative}
+.notes::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,#0b0d1a)}
+.note2{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:16px;background:linear-gradient(110deg,#17305a,#10213f 60%,#16324a);border:1px solid #2a4a7a;animation:slin .45s var(--bounce) both}
+.note2 .av{width:36px;height:36px}
+.note2 b{font-size:13px;color:#fff;display:block}.note2 span{font-size:12.5px;color:#cfe0ff}
+.note2 time{font:11px var(--mono);color:#8ea3d6;white-space:nowrap}
+@keyframes slin{from{opacity:0;transform:translateY(-10px) scale(.97)}}
+@media(max-width:900px){.appg{grid-template-columns:1fr}.lb{border-right:0;border-bottom:1px solid #1f2547}.rows{max-height:330px}}
+@media(max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.sim{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.sim{grid-template-columns:1fr}}
+.ctl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px}
+.ctl label{display:flex;justify-content:space-between;gap:10px}
+.ctl output{font-weight:700;color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--em);height:28px}
+.res{background:#0b0d1a;color:#e9ecff;border-radius:16px;padding:18px}
+.big2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.big2 small{display:block;color:#8e97cc;font-size:13px}.big2 b{display:block;font:700 clamp(24px,3.4vw,36px)/1.1 var(--mono)}.big2 em{font-style:normal;color:#aab2e6;font-size:13px}
+@media(max-width:560px){.big2{grid-template-columns:1fr}}
+.res .fig{min-height:260px;margin-top:10px}
+.lgd{display:flex;gap:16px;font-size:13px;color:#aab2e6;margin-top:8px;flex-wrap:wrap}.lgd i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px;min-width:760px}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl tbody tr{cursor:pointer}.tbl tbody tr:hover{background:color-mix(in srgb,var(--em) 8%,transparent)}
+.tbl td.r,.tbl th.r{text-align:right}.up{color:var(--green2);font-weight:700}.dn{color:#c8102e;font-weight:700}
+.box2{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.why{grid-template-columns:1fr}}
+.why div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.why b{display:block;font-size:17px;margin-bottom:4px}.why p{margin:0;color:var(--muted)}
+.where{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.where{grid-template-columns:1fr}}
+.where article{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;overflow:hidden}
+.where h3{margin:0 0 4px;font-size:20px}
+.where .k{display:inline-block;font:700 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px;margin-bottom:10px}
+.where p{margin:0;color:var(--muted)}
+.k.a{background:#e2f7ea;color:#0a6b40}.k.b{background:#e7ecff;color:#1d3bb8}.k.c{background:#fff1d6;color:#8a5600}.k.d{background:#ffe3e5;color:#a1122a}
+.src{font-size:13px;color:var(--muted);margin-top:10px}
+</style></head><body>
+<!--@TOPBAR@-->
+<main>
+<section class="band" style="padding-bottom:20px">
+  <div class="wrap">
+    <p class="caption">Na on-chain burze je účet každého tradera <span class="hl">veřejný</span></p>
+    <div class="win app reveal in"><div class="win-bar"><i></i><i></i><i></i><span class="t">copytraders — žebříček · Hyperliquid</span></div>
+      <div class="appg">
+        <div class="lb">
+          <div class="tabs" role="group" aria-label="Řazení žebříčku"><button type="button" data-s="pnl30" aria-pressed="true">Zisk 30 d</button><button type="button" data-s="ret30" aria-pressed="false">Výnos kopie</button><button type="button" data-s="pnlAll" aria-pressed="false">Celkem</button></div>
+          <div class="lbh"><span>Trader</span><span id="lbCol">Zisk 30 d</span></div>
+          <div class="rows" id="rows" role="listbox" aria-label="Žebříček traderů"></div>
+        </div>
+        <div class="pf" id="pf" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="ptitle" style="--c:#2f5bff"><h1><span>5.</span> Copy Traders</h1><div class="sub">Krypto · perpy · kopírování</div><div class="bar"></div></div>
+    <p class="lead">Aplikace jako FOMO ukážou žebříček traderů, ty klikneš Sledovat a telefon pípne pokaždé, když tvůj trader otevře pozici. Tady jsou skutečné veřejné účty z burzy Hyperliquid. Spočítáme, jak by dopadl ten, kdo je kopíroval.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-sim">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-sim">Simulace: kopíruju tradera</h2><p>Kopie dělá stejné obchody ve stejném poměru k účtu jako trader, takže dostane jeho denní výnos. Vklady a výběry tradera se nepočítají.</p></div>
+    <div class="sim">
+      <div class="ctl">
+        <div><label for="sT">Koho kopíruju</label><select id="sT"></select></div>
+        <div><label for="sV">Můj vklad <output id="oV"></output></label><input type="range" id="sV" min="100" max="10000" step="100" value="1000"></div>
+        <p class="note" style="margin:0">Okno: posledních 30 dní, denní body z Hyperliquid. Bez poplatků, fundingu, skluzu a zpoždění, takže skutečná kopie by dopadla hůř.</p>
+      </div>
+      <div class="res">
+        <div class="big2">
+          <div><small>Kopie dnes</small><b id="r1">–</b><em id="r1s"></em></div>
+          <div><small>Největší propad cestou</small><b id="r2" style="color:#ffb020">–</b><em>od vrcholu ke dnu</em></div>
+          <div><small>Trader vydělal / prodělal</small><b id="r3">–</b><em>v dolarech za 30 dní</em></div>
+        </div>
+        <div class="fig" id="eq"></div>
+        <div class="lgd"><span><i style="background:#c8ff3d"></i>Moje kopie</span><span><i style="background:#8e97cc"></i>Vklad</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-tb">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-tb">Žebříček ukazuje vítěze. Co dál?</h2><p id="tbLead">Klikni na řádek a otevře se profil nahoře.</p></div>
+    <div class="box2 scroll"><table class="tbl"><thead><tr><th>Trader</th><th class="r">Hodnota účtu</th><th class="r">Zisk 30 d</th><th class="r">Výnos kopie 30 d</th><th class="r">Zisk celkem</th><th>Trhy</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <p class="src" id="srcNote"></p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-why">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-why">Proč to není tak jednoduché</h2></div>
+    <div class="why">
+      <div><b>Páka a likvidace</b><p>Perpy se obchodují s pákou. Trader s velkým účtem ustojí propad, tvoje menší kopie může být mezitím zlikvidovaná.</p></div>
+      <div><b>Zpoždění a skluz</b><p>Upozornění přijde až po obchodu. Než klikneš, cena je jinde, a u rychlých obchodů to sežere celý zisk.</p></div>
+      <div><b>Výběr podle žebříčku</b><p>Na žebříček se dostane, kdo měl naposledy štěstí nebo velkou páku. Minulý měsíc neříká nic o dalším.</p></div>
+      <div><b>Dolary ≠ výnos</b><p>Velryba vydělá miliony a přitom má malý výnos v procentech. Pro kopii rozhoduje procento, ne dolary.</p></div>
+      <div><b>Vklady a výběry</b><p>Účet roste i vkladem. Proto tady počítáme výnos z denního zisku, ne z hodnoty účtu.</p></div>
+      <div><b>Poplatky a funding</b><p>Každý obchod stojí poplatek a otevřené perpy platí funding. U stovek obchodů měsíčně se to sčítá.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-where">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-where">Kde jinde se dá kopírovat</h2><p>Přehled typů služeb. Nejde o doporučení žádné z nich, podmínky a dostupnost v ČR si ověř.</p></div>
+    <div class="where">
+      <article class="reveal"><span class="k a">Sociální appka</span><h3>FOMO</h3><p>Aplikace z reelu: žebříček traderů, tlačítko Sledovat a upozornění, když trader otevře pozici.</p></article>
+      <article class="reveal"><span class="k b">On-chain</span><h3>Hyperliquid vaulty</h3><p>Účty jsou veřejné, takže je jde sledovat. Ve vaultu svěříš peníze traderovi a ten obchoduje za podíl ze zisku.</p></article>
+      <article class="reveal"><span class="k c">Krypto burzy</span><h3>Bybit, Binance, Bitget, OKX</h3><p>Burzy s funkcí copy trading u futures: vybereš tradera a burza za tebe automaticky kopíruje jeho obchody.</p></article>
+      <article class="reveal"><span class="k a">Akcie i krypto</span><h3>eToro CopyTrader</h3><p>Kopírování celých portfolií veřejných investorů, akcie, ETF i krypto, v regulované aplikaci.</p></article>
+      <article class="reveal"><span class="k d">Forex a CFD</span><h3>ZuluTrade, Darwinex</h3><p>Kopírování strategií obchodníků na forexu a CFD. Pozor, CFD jsou s pákou a většina drobných účtů na nich prodělá.</p></article>
+      <article class="reveal"><span class="k b">Jen sledování</span><h3>Arkham, Nansen, Dune</h3><p>Nástroje, které ukážou, co dělají velké peněženky na blockchainu. Nic nekopírují, jen dávají data.</p></article>
+    </div>
+    <div class="cv" style="margin-top:16px">
+      <article><h3>Jinak: vlastní upozornění</h3><p>Veřejné API Hyperliquid vrací obchody každé adresy. Skript se jednou za minutu zeptá na nové obchody sledovaných traderů a pošle zprávu na Telegram. Nic nekupuje, jen hlídá.</p></article>
+      <article><h3>Jinak: papírové kopírování</h3><p>Místo peněz si kopie vedeš v tabulce nebo papírovém účtu (např. Alpaca paper) aspoň měsíc. Teprve pak uvidíš, kolik zpoždění a poplatky opravdu stojí.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-ag">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="h-ag">Spusť to sám v AI agentovi</h2><p>Agent se skriptem stáhne veřejná data Hyperliquid, přepočítá žebříček a simulaci a data si obnoví, kdykoli chceš.</p></div>
+    <div class="agent">
+      <div class="win"><div class="win-bar"><i></i><i></i><i></i><span class="t">fin-agent — student@mbp: ~/copy-traders</span></div><div class="term" id="ag"></div>
+        <div style="padding:0 20px 18px"><button class="btn small ghost" style="color:#e6e6e6" id="replay" type="button">↻ Přehrát znovu</button></div></div>
+      <article class="pcard"><header><span>PDF</span><span>copy_traders_prompt.pdf</span></header><div class="body">
+        <h3>Copy Traders</h3><div class="tag">PROMPT</div>
+        <div class="ptxt" id="ptext">Jsi kvantitativní analytik a zjišťuješ, jestli se vyplatí kopírovat tradery z veřejného žebříčku. Data ber z veřejného API burzy Hyperliquid (bez klíče).
+1. Stáhni žebříček a vyber 12 traderů s největším ziskem za 30 dní a 4 s největší ztrátou, jen účty nad $200 000.
+2. U každého stáhni denní historii hodnoty účtu a zisku za 30 dní a posledních 400 obchodů.
+3. Spočítej výnos kopie: denní zisk dělený hodnotou účtu den předtím, složený za celé období. Vynech dny, kdy měl účet pod $10 000, aby vklady a výběry nezkreslily výsledek.
+4. Ke každému uveď zisk v dolarech, výnos kopie, největší propad, nejčastější trhy a poměr long/short.
+5. Porovnej, kolik z traderů nahoře na žebříčku by kopii za posledních 30 dní vydělalo a kolik prodělalo.
+Výstup: tabulka, graf kopie vybraného tradera, odstavec se závěrem a seznam omezení (páka, zpoždění, poplatky, funding, výběr podle žebříčku). Nic nekupuj, jen analyzuj.</div>
+        <button class="btn" type="button" id="copyP">Kopírovat prompt</button></div></article>
+    </div>
+    <div class="cv">
+      <article><h3>Do životopisu</h3><p id="cvCz"></p><button class="btn small ghost" type="button" data-copy="cvCz">Kopírovat</button></article>
+      <article><h3>Resume bullet (EN)</h3><p id="cvEn"></p><button class="btn small ghost" type="button" data-copy="cvEn">Kopírovat</button></article>
+    </div>
+    <p class="note">Do CV dávej jen to, co jsi opravdu postavil a spočítal sám.</p>
+  </div>
+</section>
+</main>
+<footer class="foot" id="foot">Data: veřejné API Hyperliquid · simulace, ne investiční doporučení · jména jsou přezdívky, které si tradeři sami zvolili · <a href="index.html">Zpět na rozcestník →</a></footer>
+<script>{
+/*@JS@*/
+const TR=/*@TRADERS@*/,T=TR.t,MIN_AV=10000;
+const pct=(v,d=1)=>sgn(v*100,d,' %');
+const usdS=v=>(v>0?'+':v<0?'−':'')+'$'+nf(Math.abs(v));
+const cn=c=>c.startsWith('xyz:')?[c.slice(4),1]:c.startsWith('@')?['spot',0]:[c,0];
+const dfmt=ts=>new Date(ts).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+const DIR={'Open Long':'otevřel long','Open Short':'otevřel short','Close Long':'zavřel long','Close Short':'zavřel short','Buy':'koupil','Sell':'prodal','Long > Short':'otočil na short','Short > Long':'otočil na long'};
+/* avatar: vlastní pixelový identicon z adresy, ne fotka tradera */
+function ident(a){const h=a.slice(2),hue=parseInt(h.slice(0,3),16)%360;let r='';for(let y=0;y<5;y++)for(let x=0;x<3;x++)if(parseInt(h[(y*3+x)+4],16)%2)r+=`<rect x="${x+1}" y="${y+1}" width="1" height="1"/>`+(x<2?`<rect x="${5-x}" y="${y+1}" width="1" height="1"/>`:'');
+  return `<svg viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><rect width="7" height="7" fill="hsl(${hue} 45% 18%)"/><g fill="hsl(${hue} 85% 62%)">${r}</g></svg>`}
+/* výnos kopie: stejné pravidlo jako scripts/mktraders.py */
+function growth(m){let g=1;const out=[[m[0][0],1]];for(let i=1;i<m.length;i++){const a0=m[i-1][1];if(a0>=MIN_AV)g*=Math.max(0,1+(m[i][2]-m[i-1][2])/a0);out.push([m[i][0],g])}return out}
+const maxDD=s=>{let pk=-Infinity,dd=0;for(const v of s){pk=Math.max(pk,v);dd=Math.min(dd,v/pk-1)}return dd};
+console.assert(T.every(t=>Math.abs(growth(t.m).at(-1)[1]-1-t.ret30)<1e-3),'výnos kopie nesedí s mktraders.py');
+console.assert(Math.abs(maxDD([1,2,1,3])+.5)<1e-9,'maxDD');
+
+const S={sel:0,sort:'pnl30',fol:new Set(JSON.parse(localStorage.getItem('fol')||'[]')),win:'m'};
+const save=()=>{try{localStorage.setItem('fol',JSON.stringify([...S.fol]))}catch(e){}};
+const chips=t=>t.coins.map(([c])=>{const[n,tf]=cn(c);return `<span class="chip${tf?' tf':''}">${esc(n)}</span>`}).join('');
+const folBtn=i=>`<button type="button" class="fol" data-f="${i}" aria-pressed="${S.fol.has(T[i].a)}">${S.fol.has(T[i].a)?'Sleduješ':'Sledovat'}</button>`;
+const colTxt={pnl30:'Zisk 30 d',ret30:'Výnos kopie',pnlAll:'Celkem'};
+function rows(){const ord=T.map((t,i)=>i).sort((a,b)=>T[b][S.sort]-T[a][S.sort]);$('#lbCol').textContent=colTxt[S.sort];
+  $('#rows').innerHTML=ord.map((i,k)=>{const t=T[i],v=t[S.sort],txt=S.sort==='ret30'?pct(v):usdS(v);
+    return `<div class="row" role="option" tabindex="0" data-i="${i}" aria-selected="${i===S.sel}"><span class="rk">${k+1}.</span><span class="av">${ident(t.a)}</span><span class="nm"><b>${esc(t.n)}</b>${folBtn(i)}</span><span class="pn"><b class="${v>=0?'up2':'dn2'}">${txt}</b><span class="chips">${chips(t)}</span></span></div>`}).join('')}
+function notes(){const src=S.fol.size?T.filter(t=>S.fol.has(t.a)):[T[S.sel]];
+  const all=src.flatMap(t=>t.fills.map(f=>[t,f])).sort((a,b)=>b[1][0]-a[1][0]).slice(0,10);
+  return all.map(([t,f],k)=>{const[n]=cn(f[1]),d=DIR[f[2]]||f[2],v=f[3],em=/Long|Buy/.test(f[2])?'🟢':'🔴';
+    return `<div class="note2" style="animation-delay:${k*70}ms"><span class="av">${ident(t.a)}</span><div><b>${esc(n)} · ${esc(t.n)}</b><span>${em} ${d} za $${nf(v)}${f[4]?` · ${f[4]>0?'zisk':'ztráta'} $${nf(Math.abs(f[4]))}`:''}</span></div><time>${dfmt(f[0])}</time></div>`}).join('')}
+function chart(t){const s=S.win==='m'?t.m.map(p=>[p[0],p[2]-t.m[0][2]]):t.all.map(p=>[p[0],p[2]]);
+  const el=$('#pfc'),W=el.clientWidth||500,H=el.clientHeight||190,xs=s.map(p=>p[0]),ys=s.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys)||1;
+  const P=s.map(([x,y])=>[(x-x0)/(x1-x0||1)*W,H-8-(y-y0)/((y1-y0)||1)*(H-24)]),up=ys.at(-1)>=ys[0],c=up?'#3ddc84':'#ff5c7a';
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Graf zisku ${S.win==='m'?'za 30 dní':'za celou dobu'}" role="img"><defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${smooth(P)}L${W},${H}L0,${H}Z" fill="url(#gf)"/><path d="${smooth(P)}" fill="none" stroke="${c}" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>`}
+function profile(){const t=T[S.sel],up=t.pnl30>=0;
+  $('#pf').innerHTML=`<div class="pfh"><span class="av">${ident(t.a)}</span><div><h3>${esc(t.n)}</h3><small>${t.a.slice(0,6)}…${t.a.slice(-4)}</small></div>${folBtn(S.sel)}</div>
+    <div class="val"><b>$${nf(S.win==='m'?t.av:t.pnlAll)}</b><span class="${up?'up2':'dn2'}">${S.win==='m'?`hodnota účtu · ${usdS(t.pnl30)} zisk za 30 dní (graf)`:'celkový zisk od založení účtu'}</span></div>
+    <div class="tabs" role="group" aria-label="Období grafu" style="padding:0"><button type="button" data-w="m" aria-pressed="${S.win==='m'}">30 d</button><button type="button" data-w="all" aria-pressed="${S.win==='all'}">Celkem</button></div>
+    <div class="pfc" id="pfc"></div>
+    <div class="tiles"><div><small>Výnos kopie 30 d</small><b class="${t.ret30>=0?'up2':'dn2'}">${pct(t.ret30)}</b></div><div><small>Long / short</small><b>${Math.round(t.long*100)} / ${100-Math.round(t.long*100)} %</b></div><div><small>Posledních ${t.nf} plnění</small><b>od ${new Date(t.from).toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})}</b></div></div>
+    <div class="lbh" style="padding:0"><span>${S.fol.size?`Upozornění · sleduješ ${S.fol.size}`:'Poslední obchody'}</span><span>${S.fol.size?'':'klikni Sledovat'}</span></div>
+    <div class="notes">${notes()}</div>`;chart(t)}
+function select(i){S.sel=i;rows();profile();$('#sT').value=i;sim()}
+document.addEventListener('click',e=>{const f=e.target.closest('.fol');if(f){e.stopPropagation();const a=T[+f.dataset.f].a;S.fol.has(a)?S.fol.delete(a):(S.fol.add(a),burst(e.clientX,e.clientY,14,4));save();rows();profile();return}
+  const r=e.target.closest('.row');if(r)return select(+r.dataset.i);
+  const s=e.target.closest('[data-s]');if(s){S.sort=s.dataset.s;$$('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b===s));rows();return}
+  const w=e.target.closest('[data-w]');if(w){S.win=w.dataset.w;profile()}
+  const tr=e.target.closest('#tb tr');if(tr){select(+tr.dataset.i);$('.app').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}});
+$('#rows').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const r=e.target.closest('.row');if(r){e.preventDefault();select(+r.dataset.i)}}});
+new ResizeObserver(()=>chart(T[S.sel])).observe($('.app'));
+
+/* simulace */
+$('#sT').innerHTML=T.map((t,i)=>`<option value="${i}">${esc(t.n)} · ${pct(t.ret30)}</option>`).join('');
+function sim(){const t=T[+$('#sT').value],V=+$('#sV').value,g=growth(t.m),eqv=g.map(p=>p[1]*V),fin=eqv.at(-1);
+  $('#oV').textContent='$'+nf(V);$('#r1').textContent='$'+nf(fin);$('#r1').style.color=fin>=V?'#3ddc84':'#ff5c7a';$('#r1s').textContent=`${pct(fin/V-1)} za 30 dní`;
+  $('#r2').textContent=pct(maxDD(eqv));$('#r3').textContent=usdS(t.pnl30);$('#r3').style.color=t.pnl30>=0?'#3ddc84':'#ff5c7a';
+  fig($('#eq'),(W,H)=>{const lo=Math.min(V,...eqv),hi=Math.max(V,...eqv),y=v=>H-14-(v-lo)/((hi-lo)||1)*(H-34),x=i=>i/(eqv.length-1)*W;
+    const P=eqv.map((v,i)=>[x(i),y(v)]);$('#eq').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vývoj kopie"><line x1="0" x2="${W}" y1="${y(V)}" y2="${y(V)}" stroke="#8e97cc" stroke-dasharray="4 5"/><path d="${smooth(P)}" fill="none" stroke="#c8ff3d" stroke-width="3"/><circle cx="${P.at(-1)[0]-4}" cy="${P.at(-1)[1]}" r="5" fill="#c8ff3d"/><text x="6" y="16" fill="#8e97cc" font-size="12" font-family="JetBrains Mono">$${nf(hi)}</text><text x="6" y="${H-2}" fill="#8e97cc" font-size="12" font-family="JetBrains Mono">$${nf(lo)}</text></svg>`})()}
+$('#sT').addEventListener('change',e=>select(+e.target.value));$('#sV').addEventListener('input',sim);
+
+/* tabulka + závěr z dat */
+$('#tb').innerHTML=T.map((t,i)=>`<tr data-i="${i}"><td><span style="display:inline-flex;gap:8px;align-items:center"><span class="av" style="width:24px;height:24px">${ident(t.a)}</span>${esc(t.n)}</span></td><td class="r">$${nf(t.av)}</td><td class="r ${t.pnl30>=0?'up':'dn'}">${usdS(t.pnl30)}</td><td class="r ${t.ret30>=0?'up':'dn'}">${pct(t.ret30)}</td><td class="r ${t.pnlAll>=0?'up':'dn'}">${usdS(t.pnlAll)}</td><td>${t.coins.map(([c])=>esc(cn(c)[0])).join(', ')}</td></tr>`).join('');
+const neg=T.filter(t=>t.ret30<0).length,dolUp=T.filter(t=>t.pnl30>0&&t.ret30<0).length;
+$('#tbLead').textContent=`Z ${T.length} traderů by kopie za posledních 30 dní u ${neg} prodělala.${dolUp?` U ${dolUp} z nich trader v dolarech vydělal, ale kopie v procentech ne.`:''} Klikni na řádek.`;
+$('#srcNote').textContent=`Výběr: 12 nejlepších a 4 nejhorší podle zisku za 30 dní na veřejném žebříčku Hyperliquid, účty nad $200 000, bez přezdívek s odkazy a vulgarismy. Stav k ${new Date(TR.asOf).toLocaleDateString('cs-CZ')}. Avatary jsou generované z adresy.`;
+$('#foot').firstChild.textContent=`Data: veřejné API Hyperliquid, stav k ${new Date(TR.asOf).toLocaleDateString('cs-CZ')} · simulace, ne investiční doporučení · jména jsou přezdívky, které si tradeři sami zvolili · `;
+
+/* CV a agent */
+const best=[...T].sort((a,b)=>b.ret30-a.ret30)[0];
+$('#cvCz').textContent=`Postavil jsem nástroj, který z veřejného API burzy Hyperliquid stahuje účty ${T.length} traderů ze žebříčku a backtestuje jejich kopírování: časově vážený výnos kopie, největší propad a srovnání zisku v dolarech s výnosem v procentech. U ${neg} z ${T.length} traderů by kopie za 30 dní prodělala.`;
+$('#cvEn').textContent=`Built a tool that pulls ${T.length} leaderboard traders from the public Hyperliquid API and backtests copying them: time-weighted copy return, max drawdown, and dollar PnL vs. percentage return. Copying would have lost money for ${neg} of ${T.length} traders over 30 days.`;
+const replay=agentRun($('#ag'),{box:{hello:'Vítej zpět!',meta:'projekt 5 · copy traders',path:'~/copy-traders',activity:[['dnes',`Staženo ${T.length} účtů`]],news:['veřejné API Hyperliquid']},
+  prompt:'@copy_traders_prompt.pdf — žebříček Hyperliquid, posledních 30 dní',
+  steps:[{t:'Stahuju žebříček a vybírám tradery'},{t:'Historie účtů a obchody',bar:[`${T.length}/${T.length}`,' traderů · denní body · 400 obchodů']},{t:`Hotovo: kopie prodělala u ${neg} z ${T.length}`,sub:`nejlepší kopie ${esc(best.n)} ${pct(best.ret30)}`}]});
+$('#replay').addEventListener('click',replay);
+$('#copyP').addEventListener('click',e=>copyText(e.currentTarget,$('#ptext').textContent));
+$$('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyText(b,$('#'+b.dataset.copy).textContent)));
+select(0);
+wakeRobots();setupReveal();
+}</script>
+</body></html>

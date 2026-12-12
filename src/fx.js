@@ -139,6 +139,19 @@ $$('.wordmark').forEach(w=>w.parentElement.addEventListener('pointermove',e=>{co
       ctx.strokeStyle='rgba(200,255,61,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(lx,ly,LR*.6,0,7);ctx.stroke();
       ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(lx+LR*.43,ly+LR*.43);ctx.lineTo(lx+LR*.75,ly+LR*.75);ctx.stroke()});
   }
+  if(PAGE==='traders')setTimeout(()=>{ // 21st chart-lines: výnos kopie všech traderů ze žebříčku přes sebe (skutečná data)
+    let L;try{L=TR.t.map(t=>({n:t.n,g:growth(t.m).map(p=>p[1])}))}catch(_){return}
+    hint('Každá čára = kopie jednoho tradera za 30 dní · najeď myší');
+    const lo=Math.min(...L.flatMap(l=>l.g)),hi=Math.max(...L.flatMap(l=>l.g));
+    loop(c,(ctx,w,h,t)=>{ctx.clearRect(0,0,w,h);const pad=14,X=(i,n)=>pad+i/(n-1)*(w-pad*2-120),Y=v=>h-pad-(v-lo)/(hi-lo||1)*(h-pad*2),grow=reduce?1:Math.min(1,t/1500);
+      let hov=-1;if(M.on){let best=1e9;L.forEach((l,k)=>{const i=Math.round(Math.min(1,Math.max(0,(M.x-pad)/(w-pad*2-120)))*(l.g.length-1)),d=Math.abs(Y(l.g[i])-M.y);if(d<best){best=d;hov=k}})}
+      ctx.strokeStyle=dark()?'rgba(255,255,255,.25)':'rgba(10,20,64,.25)';ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(pad,Y(1));ctx.lineTo(w-pad-120,Y(1));ctx.stroke();ctx.setLineDash([]);
+      L.forEach((l,k)=>{const n=Math.max(2,Math.ceil(l.g.length*grow)),up=l.g.at(-1)>=1,on=k===hov;ctx.globalAlpha=hov<0?.75:on?1:.15;ctx.lineWidth=on?3.5:1.8;ctx.strokeStyle=up?'#00c27a':'#ff5a5f';
+        ctx.beginPath();for(let i=0;i<n;i++){const x=X(i,l.g.length),y=Y(l.g[i]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()});
+      ctx.globalAlpha=1;ctx.font='600 12px Satoshi,system-ui';ctx.textBaseline='middle';ctx.textAlign='left';
+      if(hov>=0&&grow===1){const l=L[hov],v=l.g.at(-1);ctx.fillStyle=dark()?'#fff':'#0a1440';ctx.font='700 14px Satoshi,system-ui';ctx.fillText(`${l.n}  ${sgn((v-1)*100,1,' %')}`,w-pad-114,Y(v))}
+      else{ctx.fillStyle='#00a368';ctx.fillText(`${L.filter(l=>l.g.at(-1)>=1).length}× zisk`,w-pad-114,Y(hi)+6);ctx.fillStyle='#e0314a';ctx.fillText(`${L.filter(l=>l.g.at(-1)<1).length}× ztráta`,w-pad-114,Y(lo)-6)}});
+  },0);
   if(PAGE==='copy')setTimeout(()=>{ // originkit Data Pixel Arc: skutečný počet obchodů každého politika
     let pols;try{pols=[...DATA.pols].sort((a,b)=>b.t.length-a.t.length)}catch(_){return}
     const max=pols[0].t.length;

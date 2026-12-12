@@ -5,17 +5,18 @@ out.mkdir(exist_ok=True)
 css = (src / 'common.css').read_text() + (src / 'fx.css').read_text()
 js = (src / 'common.js').read_text() + (src / 'fx.js').read_text()
 SITE = 'https://dv7kjkk6kd-star.github.io/fin-agent/out/'
-DESC = '4 AI finance projekty pro studenta: Earnings Call Analyzer, Portfolio Rebalancer, Fraud Detector a Copy Trader. Živé grafy, nástroje a prompty.'
+DESC = '5 AI finance projektů pro studenta: Earnings Call Analyzer, Portfolio Rebalancer, Fraud Detector, Copy Trader a Copy Traders. Živé grafy, nástroje a prompty.'
 FONTS = ('<link rel="preconnect" href="https://api.fontshare.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet">'
          '<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">'
          '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">')
 # (soubor, název v liště, číslo, popis pro kartu „Další“)
-PAGES = [('index.html', 'Rozcestník', '', 'Zpět na rozcestník všech 4 projektů.'),
+PAGES = [('index.html', 'Rozcestník', '', 'Zpět na rozcestník všech 5 projektů.'),
          ('earnings.html', 'Earnings Call', '1', 'Ohodnoť tón managementu a zjisti, jestli nervozita předpověděla pád akcie.'),
          ('portfolio.html', 'Portfolio', '2', 'Porovnej váhy s cílem a dostaneš přesné příkazy BUY a SELL.'),
          ('fraud.html', 'Fraud Detector', '3', 'Lupa nad výkazy: Beneish, Altman, Benford a rizikové skóre.'),
-         ('copy.html', 'Copy Trader', '4', 'Vyplatí se kopírovat obchody kongresmanů? Simulace na skutečných datech.')]
+         ('copy.html', 'Copy Trader', '4', 'Vyplatí se kopírovat obchody kongresmanů? Simulace na skutečných datech.'),
+         ('traders.html', 'Copy Traders', '5', 'Kopírovat krypto tradery jako v aplikaci FOMO? Žebříček a simulace na skutečných účtech.')]
 ASSETS = ['icon.svg', 'favicon.png', 'apple-touch-icon.png', 'og.png']
 
 
@@ -66,6 +67,8 @@ for f in src.glob('*.src.html'):
     h = h.replace('/*@JS@*/', js + "\n$$('.brand-bot').forEach(n=>n.innerHTML=robotSVG());\n")
     if '/*@DATA@*/' in h:
         h = h.replace('/*@DATA@*/', open(root / 'data' / 'data.json').read().replace('</', '<\\/'))
+    if '/*@TRADERS@*/' in h:
+        h = h.replace('/*@TRADERS@*/', open(root / 'data' / 'traders.json').read().replace('</', '<\\/'))
     assert '/*@' not in h and '<!--@' not in h, name
     (out / name).write_text(h)
     print('built', name, len(h))
