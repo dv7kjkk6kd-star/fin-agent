@@ -18,6 +18,14 @@ PAGES = [('index.html', 'Rozcestník', '', 'Zpět na rozcestník všech 5 projek
          ('copy.html', 'Copy Trader', '4', 'Vyplatí se kopírovat obchody kongresmanů? Simulace na skutečných datech.'),
          ('traders.html', 'Copy Traders', '5', 'Kopírovat krypto tradery jako v aplikaci FOMO? Žebříček a simulace na skutečných účtech.')]
 ASSETS = ['icon.svg', 'favicon.png', 'apple-touch-icon.png', 'og.png']
+# 5 projektů se přestěhovalo na weby podle tématu (12/2026); build je zapíše do jejich lokálních repozitářů
+MOVED = {'earnings.html': '/kvanta/earnings/', 'copy.html': '/kvanta/copy-trader/', 'traders.html': '/kvanta/krypto-trader/',
+         'portfolio.html': '/investi-n-stit/rebalancer/', 'fraud.html': '/radce/podvody/'}
+DOCS = pathlib.Path.home() / 'Documents'
+HUBS = {'/kvanta/': (DOCS / 'kvanta', 'Trading · Kvanta'), '/investi-n-stit/': (DOCS / 'GitHub' / 'investi-n-stit', 'Investice · Investiční štít'),
+        '/radce/': (DOCS / 'GitHub' / 'radce', 'Podnikání · Rádce')}
+BACK = ('<a id="hub-back" href="{}" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:7px 13px;border-radius:999px;'
+        'background:rgba(17,17,24,.88);color:#fff;font:600 13px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.3)">← {}</a>')
 
 
 def head(title, name):
@@ -70,6 +78,22 @@ for f in src.glob('*.src.html'):
     if '/*@TRADERS@*/' in h:
         h = h.replace('/*@TRADERS@*/', open(root / 'data' / 'traders.json').read().replace('</', '<\\/'))
     assert '/*@' not in h and '<!--@' not in h, name
+    for m, u in MOVED.items():
+        h = h.replace(f'"{m}"', f'"{u}"')
+    if name in MOVED:
+        # stránka bydlí na webu svého tématu; tady zůstane jen přesměrování
+        for a in ['index.html'] + ASSETS:
+            h = h.replace(f'"{a}"', '"/fin-agent/' + ('' if a == 'index.html' else 'out/' + a) + '"')
+        hub = next(k for k in HUBS if MOVED[name].startswith(k))
+        dst = HUBS[hub][0] / MOVED[name][len(hub):] / 'index.html'
+        if dst.parent.parent.exists():
+            dst.parent.mkdir(exist_ok=True)
+            i = h.lower().rfind('</body>')
+            dst.write_text(h[:i] + BACK.format(hub, HUBS[hub][1]) + h[i:])
+            print('  ->', dst)
+        h = (f'<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Přesunuto</title>'
+             f'<meta http-equiv="refresh" content="0; url={MOVED[name]}"><link rel="canonical" href="{MOVED[name]}"></head>'
+             f'<body><a href="{MOVED[name]}">Stránka se přestěhovala sem →</a></body></html>')
     (out / name).write_text(h)
     print('built', name, len(h))
 for a in ASSETS:
