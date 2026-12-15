@@ -32,7 +32,7 @@ SKINS = {
         fonts='<link rel="preconnect" href="https://api.fontshare.com"><link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">'
               '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">',
         nav=[('Akcie', '/investi-n-stit/#prehled'), ('Portfolio', '/investi-n-stit/#portfolio'),
-             ('Riziko portfolia', '/investi-n-stit/riziko-portfolia/'), ('Rebalancování', '/investi-n-stit/rebalancer/'),
+             ('Riziko portfolia', '/investi-n-stit/#riziko'), ('Krize', '/investi-n-stit/#krize'), ('Rebalancování', '/investi-n-stit/#rebalancovani'),
              ('Nemovitosti', '/investi-n-stit/#nemovitosti'), ('Auta', '/investi-n-stit/#auta')],
         css=':root{--bg:#FBF7EE;--card:#fff;--ink:#0B1238;--muted:#4B5170;--soft:#7A7F99;--line:rgba(11,18,56,.11);--navy:#0B1238;--blue:#2B4BFF;--em:#0E9F6E;--lime:#7C5CFF;'
             '--s1:#eef1ff;--s2:#f3efff;--display:"Cabinet Grotesk","Satoshi",system-ui,sans-serif;--sans:"Satoshi",system-ui,sans-serif;'
@@ -67,7 +67,6 @@ APPS = {'/kvanta/kronos/': ('/kvanta/kronos/', '.top{top:44px!important}'),
         '/kvanta/trader-lab/': ('/kvanta/laborator/', {'*': '.top{top:44px!important}', 'boti.html': 'body{padding-top:44px}'}),
         '/kvanta/strategy-lab/': ('/kvanta/laborator/', 'body{padding-top:44px}.lapp{min-height:calc(100vh - 44px)}.ltop{top:56px}'
                                   '@media(min-width:901px){.lnav{top:130px;height:calc(100vh - 142px)}}@media(max-width:900px){.ltop{top:52px}}'),
-        '/investi-n-stit/riziko-portfolia/': ('/investi-n-stit/riziko-portfolia/', '.top{top:44px!important}.stage{top:150px}'),
         '/radce/eshop/': ('/radce/eshop/', 'body{padding-top:44px}.topbar{top:44px!important}html{scroll-padding-top:116px}'),
         }
 

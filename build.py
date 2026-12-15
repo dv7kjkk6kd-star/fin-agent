@@ -95,7 +95,11 @@ for f in src.glob('*.src.html'):
         tabs = next((t for k, t in TABS.items() if url.startswith(k)), None)
         sub = ('<nav class="subtabs" aria-label="Kopírování">' + ''.join(f'<a href="{u}"{" aria-current=page" if u == url else ""}>{t}</a>' for t, u in tabs) + '</nav>') if tabs else ''
         h = h.replace('<!--@TOPBAR@-->', hubbar(sk, url) + sub)
-        h = h.replace(FONTS, sk['fonts']).replace('</head>', f'<style>{HUBBAR_CSS}{sk["css"]}</style></head>', 1)
+        # vložená do stránky webu (Štít: #rebalancovani) se ukáže bez vlastní lišty a efektů přes celé okno
+        embed = ('<script>if(window.self!==window.top)document.documentElement.classList.add("embed")</script>'
+                 '<style>html.embed .hubbar,html.embed .subtabs,html.embed #fx,html.embed #glow,html.embed #progress,html.embed .wordmark{display:none!important}'
+                 'html.embed body{background:transparent}</style>')
+        h = h.replace(FONTS, sk['fonts']).replace('</head>', f'{embed}<style>{HUBBAR_CSS}{sk["css"]}</style></head>', 1)
         theme = f"localStorage.getItem('{sk['key']}')" if sk['key'] else 'null'
         h = h.replace("const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t",
                       f"document.documentElement.dataset.theme={theme}||'{sk['default']}'")
