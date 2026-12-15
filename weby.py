@@ -30,7 +30,7 @@ SKINS = {
     '/investi-n-stit/': dict(home='/investi-n-stit/', key='stit-theme', default='light', word='ŠTÍT', logo=ST_LOGO, toggle=True,
         fonts='<link rel="preconnect" href="https://api.fontshare.com"><link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">'
               '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">',
-        nav=[('Akcie', '/investi-n-stit/#prehled'), ('Portfolio', '/investi-n-stit/#portfolio'),
+        nav=[('Akcie', '/investi-n-stit/#prehled'), ('Modelové portfolio', '/investi-n-stit/#portfolio'),
              ('Riziko portfolia', '/investi-n-stit/#riziko'), ('Krize', '/investi-n-stit/#krize'), ('Nemovitosti', '/investi-n-stit/#nemovitosti'), ('Auta', '/investi-n-stit/#auta')],
         css=':root{--bg:#FBF7EE;--card:#fff;--ink:#0B1238;--muted:#4B5170;--soft:#7A7F99;--line:rgba(11,18,56,.11);--navy:#0B1238;--blue:#2B4BFF;--em:#0E9F6E;--lime:#7C5CFF;'
             '--s1:#eef1ff;--s2:#f3efff;--display:"Cabinet Grotesk","Satoshi",system-ui,sans-serif;--sans:"Satoshi",system-ui,sans-serif;'

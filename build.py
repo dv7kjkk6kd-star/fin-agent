@@ -14,7 +14,7 @@ FONTS = ('<link rel="preconnect" href="https://api.fontshare.com"><link rel="pre
 # (soubor, název v liště, číslo, popis pro kartu „Další“)
 PAGES = [('index.html', 'Rozcestník', '', 'Zpět na rozcestník všech 5 projektů.'),
          ('earnings.html', 'Earnings Call', '1', 'Ohodnoť tón managementu a zjisti, jestli nervozita předpověděla pád akcie.'),
-         ('portfolio.html', 'Portfolio', '2', 'Porovnej váhy s cílem a dostaneš přesné příkazy BUY a SELL.'),
+         ('portfolio.html', 'Rebalancer', '2', 'Vlož svoje vlastní portfolio a cílové váhy. Dostaneš přesné příkazy BUY a SELL, jak se k cíli vrátit.'),
          ('fraud.html', 'Fraud Detector', '3', 'Lupa nad výkazy: Beneish, Altman, Benford a rizikové skóre.'),
          ('copy.html', 'Politici a fondy', '4', 'Vyplatí se kopírovat obchody kongresmanů? Simulace na skutečných datech.'),
          ('traders.html', 'Krypto tradeři', '5', 'Kopírovat krypto tradery jako v aplikaci FOMO? Žebříček a simulace na skutečných účtech.')]
