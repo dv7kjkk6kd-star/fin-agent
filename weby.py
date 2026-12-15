@@ -63,9 +63,7 @@ SB_CSS = ('#sitebar{position:fixed;top:0;left:0;right:0;z-index:2147482000;heigh
 SB_LOGO = {'/kvanta/': KV_LOGO.replace('Kvanta', '<b>Kvanta</b>'), '/investi-n-stit/': ST_LOGO.replace('Investiční štít', '<b>Investiční štít</b>'),
            '/radce/': RA_LOGO.replace('Rádce podnikatele', '<b>Rádce podnikatele</b>')}
 # složka aplikace: (položka menu, která svítí, CSS pro posun její vlastní lišty)
-APPS = {'/kvanta/kronos/': ('/kvanta/kronos/', '.top{top:44px!important}'),
-        '/kvanta/trader-lab/': ('/kvanta/laborator/', {'*': '.top{top:44px!important}', 'boti.html': 'body{padding-top:44px}'}),
-        '/kvanta/strategy-lab/': ('/kvanta/laborator/', 'body{padding-top:44px}.lapp{min-height:calc(100vh - 44px)}.ltop{top:56px}'
+APPS = {'/kvanta/strategy-lab/': ('/kvanta/laborator/', 'body{padding-top:44px}.lapp{min-height:calc(100vh - 44px)}.ltop{top:56px}'
                                   '@media(min-width:901px){.lnav{top:130px;height:calc(100vh - 142px)}}@media(max-width:900px){.ltop{top:52px}}'),
         '/radce/eshop/': ('/radce/eshop/', 'body{padding-top:44px}.topbar{top:44px!important}html{scroll-padding-top:116px}'),
         }
@@ -81,7 +79,92 @@ def sitebar(hub, cur):
 
 
 
+# Kronos a Trader lab: místo vlastní lišty (logo a menu aplikace) dostanou hlavičku Kvanty a pod ní řádek záložek své sekce,
+# takže vypadají jako stránky Kvanty. Vnitřek a skripty aplikací se nemění. Značky <!--kvhead--> … <!--/kvhead-->.
+LAB_TABS = [('Přehled', '/kvanta/laborator/'), ('Strategy Lab', '/kvanta/strategy-lab/'), ('Trader lab', '/kvanta/trader-lab/'),
+            ('Boti z videa', '/kvanta/trader-lab/boti.html')]
+KRONOS_TABS = [('Přehled', '/kvanta/kronos/'), ('Předpověď', '/kvanta/kronos/predpoved/'), ('Ty vs Kronos', '/kvanta/kronos/hra/'),
+               ('Realita', '/kvanta/kronos/realita/'), ('Jak to funguje', '/kvanta/kronos/jak-to-funguje/'), ('Návod', '/kvanta/kronos/navod/')]
+# složka: (položka menu, která svítí, záložky, tlačítko motivu, CSS pro odsazení obsahu pod hlavičku)
+HEADS = {'/kvanta/kronos/': ('/kvanta/kronos/', KRONOS_TABS, True, 'main>section.first{padding-top:196px}'),
+         '/kvanta/trader-lab/': ('/kvanta/laborator/', LAB_TABS, False, 'html{scroll-padding-top:140px}.hero{padding-top:170px!important}')}
+SUBS = {'/kvanta/laborator/': LAB_TABS}  # vlastní stránky Kvanty mají hlavičku, přidá se jen řádek záložek
+KVH_CSS = (".kvh{position:fixed;top:12px;left:0;right:0;z-index:1000;pointer-events:none;font-family:'Satoshi',system-ui,sans-serif}"
+           ".kvh *{box-sizing:border-box}.kvh-in{width:min(1200px,100% - 32px);margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px}"
+           ".kvh-bar{pointer-events:auto;position:relative;z-index:2;align-self:stretch;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;border-radius:999px;"
+           "background:rgba(11,20,70,.8);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);color:#fff;"
+           "box-shadow:0 10px 40px -10px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12)}"
+           ".kvh-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font:400 24px/1 'Tanker',Impact,'Arial Narrow',sans-serif;letter-spacing:.04em}"
+           ".kvh-logo svg{width:30px;height:30px}.kvh-nav{display:flex;gap:2px;margin-left:auto}"
+           ".kvh-nav a{text-decoration:none;font:700 15px/1.2 'Satoshi',system-ui,sans-serif;padding:9px 14px;border-radius:999px;color:#dfe4ff;transition:color .2s}"
+           ".kvh-nav a:hover{color:#fff}.kvh-nav a[aria-current=page]{background:#c8ff3d;color:#0b1446;box-shadow:0 0 24px rgba(200,255,61,.55)}"
+           ".kvh-menu{display:none;width:42px;height:42px;border-radius:50%;border:0;background:#c8ff3d;color:#0b1446;font-size:20px;cursor:pointer}"
+           ".kvh-sub{pointer-events:auto;position:relative;z-index:1;display:flex;gap:4px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:5px;border-radius:999px;"
+           "background:rgba(11,20,70,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12)}"
+           ".kvh-sub::-webkit-scrollbar{display:none}"
+           ".kvh-sub a{flex:none;color:#dfe4ff;text-decoration:none;font:700 13.5px/1.2 'Satoshi',system-ui,sans-serif;padding:7px 13px;border-radius:999px;white-space:nowrap}"
+           ".kvh-sub a:hover{color:#fff}.kvh-sub a[aria-current=page]{background:#fff;color:#0b1446}"
+           ".top .kvh-sub{margin:8px auto 0;width:max-content}"
+           "@media(max-width:860px){.kvh-nav{display:none;position:absolute;top:64px;right:0;flex-direction:column;background:#0b1446;padding:12px;border-radius:20px;min-width:220px}"
+           ".kvh-nav.open{display:flex}.kvh-menu{display:block;margin-left:auto}.kvh-bar .theme{margin-left:auto}.kvh-bar .theme+.kvh-menu{margin-left:0}.kvh-sub{align-self:stretch}.top .kvh-sub{width:auto}}")
+
+
+def subtabs(tabs, here):
+    return ('<nav class="kvh-sub" aria-label="Části sekce">' +
+            ''.join(f'<a href="{u}"{" aria-current=page" if u == here else ""}>{t}</a>' for t, u in tabs) + '</nav>'
+            # na úzkém displeji posune řádek záložek tak, aby byla vidět ta aktuální
+            "<script>(function(){var n=document.currentScript.previousElementSibling,c=n.querySelector('[aria-current]');"
+            "if(c)n.scrollLeft=c.offsetLeft-(n.clientWidth-c.offsetWidth)/2})()</script>")
+
+
+def kvhead(cur, tabs, here, theme):
+    s = SKINS['/kvanta/']
+    links = ''.join(f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for t, u in s['nav'])
+    btn = '<button class="theme" type="button" aria-label="Přepnout motiv">🌙</button>' if theme else ''
+    return (f'<!--kvhead--><header class="kvh"><div class="kvh-in"><div class="kvh-bar"><a class="kvh-logo" href="/kvanta/" aria-label="Kvanta, úvod">{KV_LOGO}</a>'
+            f'<nav class="kvh-nav" id="kvhNav" aria-label="Trading · Kvanta">{links}</nav>{btn}'
+            '<button class="kvh-menu" type="button" aria-expanded="false" aria-controls="kvhNav" aria-label="Menu">☰</button></div>'
+            f'{subtabs(tabs, here)}</div></header>'
+            "<script>(function(){var b=document.querySelector('.kvh-menu'),n=document.getElementById('kvhNav');"
+            "b.onclick=function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'✕':'☰'};"
+            "addEventListener('keydown',function(e){if(e.key==='Escape'&&n.classList.contains('open'))b.onclick()})})()</script><!--/kvhead-->")
+
+
+def url_of(app, folder, f):
+    rel = f.relative_to(folder).as_posix()
+    return app + (rel[:-len('index.html')] if rel.endswith('index.html') else rel)
+
+
+def heads(only=None):
+    for app, (cur, tabs, theme, css) in HEADS.items():
+        if only and not any(app.startswith(o) for o in only):
+            continue
+        folder = HUBS['/kvanta/'][0] / app[len('/kvanta/'):]
+        for f in folder.rglob('*.html'):
+            if {'zdroj', 'kod', 'lab', 'data', 'Kronos'} & set(f.relative_to(folder).parts[:-1]):
+                continue
+            h = f.read_text()
+            h = re.sub(r'<!--sitebar-->.*?<!--/sitebar-->|<style id="sb-css">.*?</style>|<style id="kvh-css">.*?</style>', '', h, flags=re.S)
+            block = kvhead(cur, tabs, url_of(app, folder, f), theme)
+            if '<!--kvhead-->' in h:
+                h = re.sub(r'<!--kvhead-->.*?<!--/kvhead-->', lambda m: block, h, count=1, flags=re.S)
+            else:
+                h, n = re.subn(r'<header class="top">.*?</header>', lambda m: block, h, count=1, flags=re.S)
+                assert n == 1, f'{f}: chybí <header class="top">'
+            h = h.replace('</head>', f'<style id="kvh-css">{KVH_CSS}{css}</style>{SKINS["/kvanta/"]["fonts"]}</head>', 1)
+            f.write_text(h)
+            print('  hlavička ->', f)
+    for page, tabs in SUBS.items():
+        f = HUBS['/kvanta/'][0] / page[len('/kvanta/'):] / 'index.html'
+        h = re.sub(r'<!--kvsub-->.*?<!--/kvsub-->|<style id="kvh-css">.*?</style>', '', f.read_text(), flags=re.S)
+        h = h.replace('</div></div></header>', f'</div><!--kvsub-->{subtabs(tabs, page)}<!--/kvsub--></div></header>', 1)
+        h = h.replace('</head>', f'<style id="kvh-css">{KVH_CSS}</style></head>', 1)
+        f.write_text(h)
+        print('  záložky ->', f)
+
+
 def apply(only=None):
+    heads(only)
     for app, (cur, extra) in APPS.items():
         if only and not any(app.startswith(o) for o in only):
             continue
