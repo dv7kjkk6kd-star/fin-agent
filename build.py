@@ -1,10 +1,10 @@
 import re, shutil, pathlib
 root = pathlib.Path(__file__).parent
-src, out = root / 'src', root / 'out'
+src, out = root / 'src', root / 'docs'
 out.mkdir(exist_ok=True)
 css = (src / 'common.css').read_text() + (src / 'fx.css').read_text()
 js = (src / 'common.js').read_text() + (src / 'fx.js').read_text()
-SITE = 'https://dv7kjkk6kd-star.github.io/fin-agent/out/'
+SITE = 'https://dv7kjkk6kd-star.github.io/fin-agent/'
 DESC = '5 AI finance projektů pro studenta: Earnings Call Analyzer, Portfolio Rebalancer, Fraud Detector, Copy Trader a Copy Traders. Živé grafy, nástroje a prompty.'
 FONTS = ('<link rel="preconnect" href="https://api.fontshare.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet">'
@@ -83,7 +83,7 @@ for f in src.glob('*.src.html'):
     if name in MOVED:
         # stránka bydlí na webu svého tématu; tady zůstane jen přesměrování
         for a in ['index.html'] + ASSETS:
-            h = h.replace(f'"{a}"', '"/fin-agent/' + ('' if a == 'index.html' else 'out/' + a) + '"')
+            h = h.replace(f'"{a}"', '"/fin-agent/' + ('' if a == 'index.html' else a) + '"')
         hub = next(k for k in HUBS if MOVED[name].startswith(k))
         dst = HUBS[hub][0] / MOVED[name][len(hub):] / 'index.html'
         if dst.parent.parent.exists():
@@ -91,9 +91,7 @@ for f in src.glob('*.src.html'):
             i = h.lower().rfind('</body>')
             dst.write_text(h[:i] + BACK.format(hub, HUBS[hub][1]) + h[i:])
             print('  ->', dst)
-        h = (f'<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Přesunuto</title>'
-             f'<meta http-equiv="refresh" content="0; url={MOVED[name]}"><link rel="canonical" href="{MOVED[name]}"></head>'
-             f'<body><a href="{MOVED[name]}">Stránka se přestěhovala sem →</a></body></html>')
+        continue  # v docs/ zůstanou jen stránky, které tu opravdu bydlí
     (out / name).write_text(h)
     print('built', name, len(h))
 for a in ASSETS:

@@ -1,6 +1,6 @@
 # fin-agent – 5 finance projektů
 
-> **Přestěhováno 14. 12. 2026:** fin-agent je teď výloha „O mně“. 5 projektových stránek bydlí na webech podle tématu (slovník MOVED v build.py): earnings, copy a traders v kvanta, portfolio v investi-n-stit/rebalancer, fraud v radce/podvody. python3 build.py je zapíše rovnou do lokálních klonů těch repozitářů a v out/ nechá jen přesměrování. Pak commitni a pushni i ty repozitáře.
+> **Přestěhováno 14. 12. 2026:** fin-agent je teď výloha „O mně“. 5 projektových stránek bydlí na webech podle tématu (slovník MOVED v build.py): earnings, copy a traders v kvanta, portfolio v investi-n-stit/rebalancer, fraud v radce/podvody. python3 build.py je zapíše rovnou do lokálních klonů těch repozitářů a do docs/ je nezapisuje; web se servíruje ze složky docs/ (GitHub Pages: main, /docs). Pak commitni a pushni i ty repozitáře.
 
 
 Statický web (HTML/CSS/JS bez frameworku a bez npm) pro studenta financí. Vznikl podle Instagram reelu „3 AI finance projekty“ a je publikovaný jako artefakt na claude.ai: https://claude.ai/artifact/LyFpkVLGDUxNTEpEofw81y
@@ -12,11 +12,11 @@ Uživatel píše česky, takže odpovídej česky. Text v UI je česky, názvy p
 ## Struktura
 
 ```
-build.py            sestaví out/*.html ze src/ (vloží společné CSS/JS, horní lištu a data)
+build.py            sestaví docs/*.html ze src/ (vloží společné CSS/JS, horní lištu a data)
 src/common.css      společné styly (okna, terminál, robot, karty s promptem, CV odrážky)
 src/common.js       pomocné funkce, pixelový robot (robotSVG, wakeRobots), agentRun, fig(), countUp
 src/fx.css, fx.js   vrstva efektů (web-z-inspirace): paleta, písma Fontshare, kurzor, magnet, konfety, tilt, kawai animace, téma, wow pás podstránek
-src/static/         ikony a OG obrázek, build je kopíruje do out/
+src/static/         ikony a OG obrázek, build je kopíruje do docs/
 404.html            stránka 404 pro GitHub Pages
 src/index.src.html      rozcestník: terminál s robotem nahoře a 5 klikacích karet
 src/earnings.src.html   1. Earnings Call Analyzer
@@ -24,7 +24,7 @@ src/portfolio.src.html  2. Portfolio Rebalancer
 src/fraud.src.html      3. Fraud Detector
 src/copy.src.html       4. Copy Trader (obchody politiků a fondů, data z data/data.json)
 src/traders.src.html    5. Copy Traders (krypto tradeři ve stylu appky FOMO, data z data/traders.json)
-out/                hotové stránky, každá je samostatná (vše inline)
+docs/               hotové stránky, každá je samostatná (vše inline)
 data/data.json      kompaktní data pro Copy Trader (vkládá se na místo /*@DATA@*/)
 data/raw/           surové odpovědi Alpha Vantage (obchody Kongresu, týdenní ceny, 13F)
 scripts/mkdata.py   z data/raw vyrobí data/data.json
@@ -35,7 +35,7 @@ scripts/mktraders.py stáhne veřejná data Hyperliquid do data/raw/hl/ a vyrob�
 
 ```
 python3 build.py                 # přegeneruje out/
-python3 -m http.server -d out    # náhled na http://localhost:8000
+python3 -m http.server -d docs    # náhled na http://localhost:8000
 python3 -I scripts/mkdata.py     # po změně data/raw přegeneruje data/data.json
 ```
 
@@ -81,4 +81,4 @@ Design (12/2026): krémová #fbf5e6 a navy #0a1440, smaragdová #00c27a, modrá 
 ## Další kroky (návrhy)
 
 - **Automatická aktualizace dat:** skript, který stáhne nová data přes Alpha Vantage API (klíč v `.env`, necommitovat), spustí mkdata.py a build.py.
-- **Publikace:** po změnách znovu publikovat do artefaktu (slug `a1b86bbb-40c3-4155-a69c-bcd58aefbf84`, režim patch, soubory z `out/`), případně na GitHub Pages.
+- **Publikace:** po změnách znovu publikovat do artefaktu (slug `a1b86bbb-40c3-4155-a69c-bcd58aefbf84`, režim patch, soubory z `docs/`), případně na GitHub Pages.
