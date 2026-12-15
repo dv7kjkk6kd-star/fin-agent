@@ -19,7 +19,7 @@ PAGES = [('index.html', 'Rozcestník', '', 'Zpět na rozcestník všech 5 projek
          ('copy.html', 'Politici a fondy', '4', 'Vyplatí se kopírovat obchody kongresmanů? Simulace na skutečných datech.'),
          ('traders.html', 'Krypto tradeři', '5', 'Kopírovat krypto tradery jako v aplikaci FOMO? Žebříček a simulace na skutečných účtech.')]
 ASSETS = ['icon.svg', 'favicon.png', 'apple-touch-icon.png', 'og.png']
-# 5 projektů se přestěhovalo na weby podle tématu (12/2026); build je zapíše do jejich lokálních repozitářů
+# 5 projektů má kopii i na webu podle tématu (12/2026); build je zapíše do docs/ i do lokálních repozitářů těch webů. Weby na sebe neodkazují.
 MOVED = {'earnings.html': '/kvanta/earnings/', 'copy.html': '/kvanta/kopirovani/', 'traders.html': '/kvanta/kopirovani/krypto/',
          'portfolio.html': '/investi-n-stit/rebalancer/', 'fraud.html': '/radce/podvody/'}
 TGL = ('<button class="tgl" id="tgl" type="button" aria-pressed="false" aria-label="Přepnout tmavý režim">'
@@ -85,12 +85,10 @@ def nextcard(cur):
             f'<a href="{nf}" aria-label="Další: {nt}">→</a><span><kbd>←</kbd> <kbd>→</kbd> na klávesnici</span></nav></section>')
 
 
-for f in src.glob('*.src.html'):
-    name = f.name.replace('.src', '')
-    h = f.read_text()
+def render(name, h, hub):
+    """hub=None: stránka fin-agentu (lišta a karta Další); jinak kopie v kabátu webu, kde nástroj také bydlí."""
     h = re.sub(r'<!--@HEAD:(.*?)@-->', lambda m: head(m.group(1), name), h)
-    hub = next((k for k in HUBS if MOVED.get(name, '').startswith(k)), None)
-    if hub:  # kabát webu, kde stránka bydlí; bez číslování a karty „Další projekt“ z fin-agentu
+    if hub:  # kabát webu; bez číslování, karty „Další projekt“ a bez odkazů na jiné weby
         sk, url = SKINS[hub], MOVED[name]
         tabs = next((t for k, t in TABS.items() if url.startswith(k)), None)
         sub = ('<nav class="subtabs" aria-label="Kopírování">' + ''.join(f'<a href="{u}"{" aria-current=page" if u == url else ""}>{t}</a>' for t, u in tabs) + '</nav>') if tabs else ''
@@ -106,6 +104,8 @@ for f in src.glob('*.src.html'):
         h = h.replace('fin-agent — student@mbp', HUBS[hub][1].split(' · ')[1].lower() + ' — student@mbp')
         h = re.sub(r"meta:'projekt \d · ", "meta:'", h)
         h = h.replace(DESC, re.search(r'<title>(.*?)</title>', h).group(1))
+        # patička fin-agentu odkazuje na další projekt / rozcestník fin-agentu: na cizím webu ji zkrátíme
+        h = re.sub(r'\s*·\s*<a href="[a-z]+\.html">[^<]*</a>(?=</footer>)', '', h)
     else:
         h = h.replace('<!--@TOPBAR@-->', topbar(name))
     h = h.replace('<body>', f'<body data-page="{name[:-5]}">', 1)
@@ -118,20 +118,30 @@ for f in src.glob('*.src.html'):
     if '/*@TRADERS@*/' in h:
         h = h.replace('/*@TRADERS@*/', open(root / 'data' / 'traders.json').read().replace('</', '<\\/'))
     assert '/*@' not in h and '<!--@' not in h, name
-    for m, u in MOVED.items():
-        h = h.replace(f'"{m}"', f'"{u}"')
-    if name in MOVED:
-        # stránka bydlí na webu svého tématu (kabát toho webu)
-        for a in ['index.html'] + ASSETS:
-            h = h.replace(f'"{a}"', '"/fin-agent/' + ('' if a == 'index.html' else a) + '"')
+    if hub:  # ikony z fin-agentu; odkazy na jiné weby nesmí zůstat
+        for a in ASSETS:
+            h = h.replace(f'"{a}"', '"/fin-agent/' + a + '"')
+        h = h.replace('fin-agent v2.0.0', HUBS[hub][1].split(' · ')[1].lower())
+        bad = [u for u in re.findall(r'<a [^>]*href="(/[^"]*)"', h) if not u.startswith(hub)]
+        assert not bad, (name, bad)
+    else:
+        bad = re.findall(r'href="/(?:kvanta|investi-n-stit|radce)/', h)
+        assert not bad, (name, bad)
+    return h
+
+
+for f in src.glob('*.src.html'):
+    name = f.name.replace('.src', '')
+    h = f.read_text()
+    (out / name).write_text(render(name, h, None))  # každý projekt bydlí i ve fin-agentu, ať se z něj nepřeskakuje jinam
+    print('built', name)
+    hub = next((k for k in HUBS if MOVED.get(name, '').startswith(k)), None)
+    if hub:  # kopie na webu tématu (Kvanta, Štít, Rádce)
         dst = HUBS[hub][0] / MOVED[name][len(hub):] / 'index.html'
         if dst.parent.parent.exists():
             dst.parent.mkdir(exist_ok=True)
-            dst.write_text(h.replace('fin-agent v2.0.0', HUBS[hub][1].split(' · ')[1].lower()))
+            dst.write_text(render(name, h, hub))
             print('  ->', dst)
-        continue  # v docs/ zůstanou jen stránky, které tu opravdu bydlí
-    (out / name).write_text(h)
-    print('built', name, len(h))
 for a in ASSETS:
     if (src / 'static' / a).exists():
         shutil.copy(src / 'static' / a, out / a)
