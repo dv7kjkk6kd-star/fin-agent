@@ -171,3 +171,50 @@ for f in src.glob('*.src.html'):
 for a in ASSETS:
     if (src / 'static' / a).exists():
         shutil.copy(src / 'static' / a, out / a)
+
+# Velké aplikace s vlastním designem (Kronos, laboratoře, Milion pod tlakem, e-shop) dostanou nahoře tenký pruh svého webu.
+# Jejich vlastní menu i vnitřek zůstávají; posouváme jen jejich pevnou horní lištu pod pruh.
+SB_CSS = ('#sitebar{position:fixed;top:0;left:0;right:0;z-index:2147482000;height:44px;display:flex;align-items:center;gap:14px;padding:0 max(3vw,12px);'
+          'background:var(--hb-bg);color:var(--hb-ink);border-bottom:1px solid var(--hb-line);font:600 14px/1 "Satoshi",system-ui,-apple-system,sans-serif;'
+          'backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-sizing:border-box}'
+          '#sitebar *{box-sizing:border-box}'
+          '#sitebar .sb-logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font:var(--hb-logo);white-space:nowrap;flex:none}'
+          '#sitebar .sb-logo>svg,#sitebar .sb-logo>span{width:24px!important;height:24px!important;font-size:10px!important;border-radius:7px!important;flex:none}'
+          '#sitebar nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}#sitebar nav::-webkit-scrollbar{display:none}'
+          '#sitebar nav a{color:var(--hb-dim);text-decoration:none;padding:7px 11px;border-radius:999px;white-space:nowrap;font-size:14px}'
+          '#sitebar nav a:hover{color:var(--hb-ink)}#sitebar nav a[aria-current=page]{background:var(--hb-acc);color:var(--hb-on)}'
+          '@media(max-width:700px){#sitebar .sb-logo b{display:none}}')
+SB_LOGO = {'/kvanta/': KV_LOGO.replace('Kvanta', '<b>Kvanta</b>'), '/investi-n-stit/': ST_LOGO.replace('Investiční štít', '<b>Investiční štít</b>'),
+           '/radce/': RA_LOGO.replace('Rádce podnikatele', '<b>Rádce podnikatele</b>')}
+# složka aplikace: (položka menu, která svítí, CSS pro posun její vlastní lišty)
+APPS = {'/kvanta/kronos/': ('/kvanta/kronos/', '.top{top:44px!important}'),
+        '/kvanta/trader-lab/': ('/kvanta/laborator/', {'*': '.top{top:44px!important}', 'boti.html': 'body{padding-top:44px}'}),
+        '/kvanta/strategy-lab/': ('/kvanta/laborator/', 'body{padding-top:44px}.lapp{min-height:calc(100vh - 44px)}.ltop{top:56px}'
+                                  '@media(min-width:901px){.lnav{top:130px;height:calc(100vh - 142px)}}@media(max-width:900px){.ltop{top:52px}}'),
+        '/investi-n-stit/riziko-portfolia/': ('/investi-n-stit/riziko-portfolia/', '.top{top:44px!important}.stage{top:150px}'),
+        '/radce/eshop/': ('/radce/eshop/', 'body{padding-top:44px}.topbar{top:44px!important}html{scroll-padding-top:116px}'),
+        }
+
+
+def sitebar(hub, cur):
+    s = SKINS[hub]
+    vars_ = re.search(r'--display:[^;]*;', s['css']).group(0) + re.search(r'--hb-bg:[^}]*', s['css']).group(0)  # barvy a písmo pruhu = horní lišta webu
+    vars_ = vars_.replace('"', "'")  # do atributu style="…"
+    links = ''.join(f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for t, u in s['nav'])
+    return (f'<!--sitebar--><div id="sitebar" style="{vars_}"><a class="sb-logo" href="{s["home"]}">{SB_LOGO[hub]}</a>'
+            f'<nav aria-label="{HUBS[hub][1]}">{links}</nav></div>{s["fonts"]}<!--/sitebar-->')
+
+
+for app, (cur, extra) in APPS.items():
+    hub = next(k for k in HUBS if app.startswith(k))
+    folder = HUBS[hub][0] / app[len(hub):]
+    for f in folder.rglob('*.html'):
+        if {'zdroj', 'kod', 'lab', 'data'} & set(f.relative_to(folder).parts[:-1]):
+            continue
+        h = f.read_text()
+        h = re.sub(r'<!--sitebar-->.*?<!--/sitebar-->|<style id="sb-css">.*?</style>|<a id="hub-back".*?</a>', '', h, flags=re.S)
+        css = extra if isinstance(extra, str) else extra.get('*', '') + extra.get(f.name, '')
+        h = h.replace('</head>', f'<style id="sb-css">{SB_CSS}{css}</style></head>', 1)
+        h = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + sitebar(hub, cur), h, count=1)
+        f.write_text(h)
+        print('  sitebar ->', f)
