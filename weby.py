@@ -1,6 +1,6 @@
 """Společný vzhled webů: barvy, loga a menu Kvanty, Štítu a Rádce (SKINS) a tenký pruh s menu webu nad velkými aplikacemi (APPS).
 
-    python3 weby.py                      # vloží pruh do všech aplikací
+    python3 weby.py                      # vloží hlavičky a pruhy do všech aplikací
     python3 weby.py /kvanta/strategy-lab/ # jen do jedné (volají to buildy aplikací na konci)
 
 Pruh je mezi značkami <!--sitebar--> … <!--/sitebar-->, skript ho jen nahradí, takže se dá pouštět opakovaně.
@@ -63,9 +63,7 @@ SB_CSS = ('#sitebar{position:fixed;top:0;left:0;right:0;z-index:2147482000;heigh
 SB_LOGO = {'/kvanta/': KV_LOGO.replace('Kvanta', '<b>Kvanta</b>'), '/investi-n-stit/': ST_LOGO.replace('Investiční štít', '<b>Investiční štít</b>'),
            '/radce/': RA_LOGO.replace('Rádce podnikatele', '<b>Rádce podnikatele</b>')}
 # složka aplikace: (položka menu, která svítí, CSS pro posun její vlastní lišty)
-APPS = {'/kvanta/strategy-lab/': ('/kvanta/laborator/', 'body{padding-top:44px}.lapp{min-height:calc(100vh - 44px)}.ltop{top:56px}'
-                                  '@media(min-width:901px){.lnav{top:130px;height:calc(100vh - 142px)}}@media(max-width:900px){.ltop{top:52px}}'),
-        '/radce/eshop/': ('/radce/eshop/', 'body{padding-top:44px}.topbar{top:44px!important}html{scroll-padding-top:116px}'),
+APPS = {'/radce/eshop/': ('/radce/eshop/', 'body{padding-top:44px}.topbar{top:44px!important}html{scroll-padding-top:116px}'),
         }
 
 
@@ -87,7 +85,9 @@ KRONOS_TABS = [('Přehled', '/kvanta/kronos/'), ('Předpověď', '/kvanta/kronos
                ('Realita', '/kvanta/kronos/realita/'), ('Jak to funguje', '/kvanta/kronos/jak-to-funguje/'), ('Návod', '/kvanta/kronos/navod/')]
 # složka: (položka menu, která svítí, záložky, tlačítko motivu, CSS pro odsazení obsahu pod hlavičku)
 HEADS = {'/kvanta/kronos/': ('/kvanta/kronos/', KRONOS_TABS, True, 'main>section.first{padding-top:196px}'),
-         '/kvanta/trader-lab/': ('/kvanta/laborator/', LAB_TABS, False, 'html{scroll-padding-top:140px}.hero{padding-top:170px!important}')}
+         '/kvanta/trader-lab/': ('/kvanta/laborator/', LAB_TABS, False, 'html{scroll-padding-top:140px}.hero{padding-top:170px!important}'),
+         # Strategy Lab má vlastní přilepenou ovládací lištu (Spustit, rychlost, motiv); hlavička Kvanty nad ní při scrollu odjede
+         '/kvanta/strategy-lab/': ('/kvanta/laborator/', LAB_TABS, False, '.kvh{position:absolute}body{padding-top:126px}')}
 SUBS = {'/kvanta/laborator/': LAB_TABS}  # vlastní stránky Kvanty mají hlavičku, přidá se jen řádek záložek
 KVH_CSS = (".kvh{position:fixed;top:12px;left:0;right:0;z-index:1000;pointer-events:none;font-family:'Satoshi',system-ui,sans-serif}"
            ".kvh *{box-sizing:border-box}.kvh-in{width:min(1200px,100% - 32px);margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px}"
@@ -144,13 +144,15 @@ def heads(only=None):
             if {'zdroj', 'kod', 'lab', 'data', 'Kronos'} & set(f.relative_to(folder).parts[:-1]):
                 continue
             h = f.read_text()
-            h = re.sub(r'<!--sitebar-->.*?<!--/sitebar-->|<style id="sb-css">.*?</style>|<style id="kvh-css">.*?</style>', '', h, flags=re.S)
+            fonts = re.escape(SKINS['/kvanta/']['fonts'])  # písma hned za stylem hlavičky patří k ní, odstraní se s ním (i staré kopie)
+            h = re.sub(r'<!--sitebar-->.*?<!--/sitebar-->|<style id="sb-css">.*?</style>|(?:' + fonts + ')*<style id="kvh-css">.*?</style>(?:' + fonts + ')*', '', h, flags=re.S)
             block = kvhead(cur, tabs, url_of(app, folder, f), theme)
             if '<!--kvhead-->' in h:
                 h = re.sub(r'<!--kvhead-->.*?<!--/kvhead-->', lambda m: block, h, count=1, flags=re.S)
             else:
                 h, n = re.subn(r'<header class="top">.*?</header>', lambda m: block, h, count=1, flags=re.S)
-                assert n == 1, f'{f}: chybí <header class="top">'
+                if not n:  # aplikace bez vlastní lišty webu (Strategy Lab): hlavička jde hned za <body>
+                    h = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + block, h, count=1)
             h = h.replace('</head>', f'<style id="kvh-css">{KVH_CSS}{css}</style>{SKINS["/kvanta/"]["fonts"]}</head>', 1)
             f.write_text(h)
             print('  hlavička ->', f)
