@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="cs"><head><!--@HEAD:Copy Trader@-->
+<!DOCTYPE html><html lang="cs"><head><!--@HEAD:Politici a fondy@-->
 .radar{background:#07110c;color:#d7f5e3;font:13.5px/1.5 var(--mono)}
 .radar .term{color:#d7f5e3}
 .feed{margin-top:14px;border-top:1px dashed #2c5a40;padding-top:10px;max-height:230px;overflow:hidden;position:relative}
@@ -52,7 +52,7 @@
         <div class="feed" id="feed" aria-label="Poslední zveřejněné obchody"></div>
       </div>
     </div>
-    <div class="ptitle" style="--c:#1d7a3b"><h1><span>4.</span> Copy Trader</h1><div class="sub">Politici · fondy · kopírování</div><div class="bar"></div></div>
+    <div class="ptitle" style="--c:#1d7a3b"><h1><span>4.</span> Politici a fondy</h1><div class="sub">Politici · fondy · kopírování</div><div class="bar"></div></div>
     <p class="lead">Robot čte obchody, které musí zveřejnit američtí kongresmani, a hlášení velkých fondů (13F). Pak spočítá, jak by dopadl ten, kdo je kopíroval, a to od chvíle, kdy se o nich mohl dozvědět.</p>
   </div>
 </section>
@@ -124,7 +124,7 @@
       <div class="win"><div class="win-bar"><i></i><i></i><i></i><span class="t">fin-agent — student@mbp: ~/copy-trader</span></div><div class="term" id="ag"></div>
         <div style="padding:0 20px 18px"><button class="btn small ghost" style="color:#e6e6e6" id="replay" type="button">↻ Přehrát znovu</button></div></div>
       <article class="pcard"><header><span>PDF</span><span>copy_trader_prompt.pdf</span></header><div class="body">
-        <h3>Copy Trader</h3><div class="tag">PROMPT</div>
+        <h3>Politici a fondy</h3><div class="tag">PROMPT</div>
         <div class="ptxt" id="ptext">Jsi kvantitativní analytik, který testuje, jestli se vyplatí kopírovat zveřejněné obchody. Máš přístup k datům o obchodech amerických kongresmanů, k hlášením 13F velkých fondů a k historickým cenám.
 1. Stáhni všechny obchody vybraných politiků za posledních 12 měsíců. U každého uveď ticker, nákup/prodej, druh aktiva (akcie/opce), datum obchodu, datum zveřejnění a rozpětí částky.
 2. Simuluj kopírování: nákup na první zavírací ceně po dni zveřejnění, prodej po zveřejnění prodeje, jinak držet do dneška. Varianty: stejná částka na obchod a částka podle středu nahlášeného rozpětí.

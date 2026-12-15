@@ -170,7 +170,7 @@ input[type=range]{width:100%;accent-color:var(--em);height:28px;cursor:pointer}
     <div class="cta reveal">
       <a class="btn lime mag" href="earnings.html" data-confetti>Otevřít 1. projekt <span aria-hidden="true">→</span></a>
       <a class="btn ghost-w mag" href="#hracka">Vyzkoušej hračku</a>
-      <a class="ring-badge" href="copy.html" aria-label="Copy Trader: obchody politiků">
+      <a class="ring-badge" href="copy.html" aria-label="Politici a fondy: obchody politiků">
         <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="rb" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#rb" textLength="286" lengthAdjust="spacing">OBCHODY POLITIKŮ · COPY TRADER ·</textPath></text></svg>
         <span aria-hidden="true">🏛️</span></a>
     </div>
@@ -204,7 +204,7 @@ input[type=range]{width:100%;accent-color:var(--em);height:28px;cursor:pointer}
       <span class="n">📈</span>
       <h3>Trading · Kvanta</h3>
       <p>Vše o obchodování: robot, laboratoř strategií, AI předpověď, kopírování politiků a krypto traderů, výsledky firem, makro a terminál.</p>
-      <ul><li>Laboratoř</li><li>Kronos AI</li><li>Copy Trader</li></ul>
+      <ul><li>Laboratoř</li><li>Kronos AI</li><li>Politici a fondy</li></ul>
       <div class="go"><span>Otevřít web</span><span>→</span></div>
     </a>
     <a class="pc c2 tilt spot beam" href="/investi-n-stit/">
@@ -271,7 +271,7 @@ input[type=range]{width:100%;accent-color:var(--em);height:28px;cursor:pointer}
     </a>
     <a class="pc c4 tilt spot beam" href="copy.html">
       <span class="n">4</span>
-      <h3>Copy Trader</h3>
+      <h3>Politici a fondy</h3>
       <p>Robot, který vidí zveřejněné obchody politiků a velkých fondů a spočítá, jak by dopadlo jejich kopírování.</p>
       <ul><li>Kongres USA</li><li>13F fondů</li><li>Skutečná data</li></ul>
       <div class="pv"><svg viewBox="0 0 260 110" aria-hidden="true">
@@ -282,7 +282,7 @@ input[type=range]{width:100%;accent-color:var(--em);height:28px;cursor:pointer}
     </a>
     <a class="pc c5 tilt spot beam" href="traders.html">
       <span class="n">5</span>
-      <h3>Copy Traders</h3>
+      <h3>Krypto tradeři</h3>
       <p>Žebříček krypto traderů jako v aplikaci FOMO. Sleduj je a spočítej, jak by dopadla kopie jejich obchodů.</p>
       <ul><li>Hyperliquid</li><li>Sledovat</li><li>Skutečné účty</li></ul>
       <div class="pv"><svg viewBox="0 0 260 110" aria-hidden="true">
@@ -345,7 +345,7 @@ input[type=range]{width:100%;accent-color:var(--em);height:28px;cursor:pointer}
     <article class="slide on"><div class="ava" aria-hidden="true">🎓</div><div><blockquote>Potřebuju do CV projekt, který ukáže analytické myšlení, ne jen další certifikát.</blockquote><cite>Studentka financí, 2. ročník · <a href="fraud.html">Fraud Detector →</a></cite></div></article>
     <article class="slide"><div class="ava" aria-hidden="true">💼</div><div><blockquote>Na pohovoru na stáž chci ukázat, že umím přečíst earnings call a poznat nervózní management.</blockquote><cite>Uchazeč o stáž v bance · <a href="earnings.html">Earnings Call Analyzer →</a></cite></div></article>
     <article class="slide"><div class="ava" aria-hidden="true">📊</div><div><blockquote>Chci vědět přesně, kolik kusů koupit a prodat, abych se vrátil k cílovým vahám.</blockquote><cite>Začínající investor · <a href="portfolio.html">Portfolio Rebalancer →</a></cite></div></article>
-    <article class="slide"><div class="ava" aria-hidden="true">🏛️</div><div><blockquote>Zajímá mě, jestli by se vyplatilo kopírovat obchody politiků, až když je zveřejní.</blockquote><cite>Zvědavec na politiku · <a href="copy.html">Copy Trader →</a></cite></div></article>
+    <article class="slide"><div class="ava" aria-hidden="true">🏛️</div><div><blockquote>Zajímá mě, jestli by se vyplatilo kopírovat obchody politiků, až když je zveřejní.</blockquote><cite>Zvědavec na politiku · <a href="copy.html">Politici a fondy →</a></cite></div></article>
     <div class="carnav"><button type="button" id="cPrev" aria-label="Předchozí persona">←</button><div class="dots" id="cDots"></div><button type="button" id="cNext" aria-label="Další persona">→</button></div>
   </div>
 </section>
@@ -378,7 +378,7 @@ input[type=range]{width:100%;accent-color:var(--em);height:28px;cursor:pointer}
 
 /* marquee reaguje na rychlost scrollu (21st scroll-velocity) */
 (function mq(){const fill=(id,a)=>{const h=a.map(x=>`<span>${x}</span><span>✦</span>`).join('');$(id).innerHTML=h+h};
-  fill('#mq1',['📈 Earnings Call Analyzer','⚖️ Portfolio Rebalancer','🔍 Fraud Detector','🏛️ Copy Trader','🐋 Copy Traders','🤖 prompt pro AI agenta']);
+  fill('#mq1',['📈 Earnings Call Analyzer','⚖️ Portfolio Rebalancer','🔍 Fraud Detector','🏛️ Politici a fondy','🐋 Krypto tradeři','🤖 prompt pro AI agenta']);
   fill('#mq2',['Beneish M-Score','Altman Z-Score','Benfordův zákon','drift od cíle','hedge slova','13F fondů','STOCK Act','regrese R²']);
   const T=$$('.marquee .track').map((t,i)=>({t,x:i?-400:0,dir:i?1:-1}));let lastY=scrollY,v=0;
   (function f(){const dy=scrollY-lastY;lastY=scrollY;v+=(clamp(dy,-60,60)-v)*.1;
@@ -452,7 +452,7 @@ console.assert(fv(1000,1,0)===12000&&Math.abs(fv(1000,1,6)-12335.56)<.01,'fv nes
   $('#car').addEventListener('pointerenter',()=>clearInterval(timer));$('#car').addEventListener('pointerleave',auto);go(0);auto()})();
 
 /* finální CTA: náhodný projekt s konfetami */
-$('#roll').addEventListener('click',e=>{const P=[['earnings.html','Earnings Call Analyzer'],['portfolio.html','Portfolio Rebalancer'],['fraud.html','Fraud Detector'],['copy.html','Copy Trader'],['traders.html','Copy Traders']],p=P[Math.random()*P.length|0];
+$('#roll').addEventListener('click',e=>{const P=[['earnings.html','Earnings Call Analyzer'],['portfolio.html','Portfolio Rebalancer'],['fraud.html','Fraud Detector'],['copy.html','Politici a fondy'],['traders.html','Krypto tradeři']],p=P[Math.random()*P.length|0];
   confetti(e.clientX,e.clientY);fireworks();$('#rolled').textContent=`🎲 Padlo: ${p[1]}. Otevírám…`;setTimeout(()=>location.href=p[0],reduce?0:1300)});
 
 agentRun($('#hub'),{
@@ -461,7 +461,7 @@ agentRun($('#hub'),{
     newsTitle:'Projekty',news:['<a href="earnings.html">/earnings</a> <span class="dim">sentiment z callů</span>','<a href="portfolio.html">/portfolio</a> <span class="dim">rebalance na cíl</span>','<a href="fraud.html">/fraud</a> <span class="dim">detekce podvodů</span>','<a href="copy.html">/copy</a> <span class="dim">obchody politiků a fondů</span>','<a href="traders.html">/traders</a> <span class="dim">kopírování krypto traderů</span>']},
   prompt:'ukaž mi moje finance projekty',
   steps:[
-    {t:'Načítám projekty — 5 nalezeno',sub:'<a href="earnings.html">1. Earnings Call Analyzer</a> · <a href="portfolio.html">2. Portfolio Rebalancer</a> · <a href="fraud.html">3. Fraud Detector</a> · <a href="copy.html">4. Copy Trader</a> · <a href="traders.html">5. Copy Traders</a>'},
+    {t:'Načítám projekty — 5 nalezeno',sub:'<a href="earnings.html">1. Earnings Call Analyzer</a> · <a href="portfolio.html">2. Portfolio Rebalancer</a> · <a href="fraud.html">3. Fraud Detector</a> · <a href="copy.html">4. Politici a fondy</a> · <a href="traders.html">5. Krypto tradeři</a>'},
     {t:'Kontroluji data',bar:['5/5',' přepisy · portfolio · výkazy · politici · krypto tradeři']},
     {t:'Hotovo. Vyber projekt níž ↓'}]
 });

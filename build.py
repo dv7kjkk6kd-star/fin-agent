@@ -5,7 +5,7 @@ out.mkdir(exist_ok=True)
 css = (src / 'common.css').read_text() + (src / 'fx.css').read_text()
 js = (src / 'common.js').read_text() + (src / 'fx.js').read_text()
 SITE = 'https://dv7kjkk6kd-star.github.io/fin-agent/'
-DESC = '5 AI finance projektů pro studenta: Earnings Call Analyzer, Portfolio Rebalancer, Fraud Detector, Copy Trader a Copy Traders. Živé grafy, nástroje a prompty.'
+DESC = '5 AI finance projektů pro studenta: Earnings Call Analyzer, Portfolio Rebalancer, Fraud Detector, Politici a fondy a Krypto tradeři. Živé grafy, nástroje a prompty.'
 FONTS = ('<link rel="preconnect" href="https://api.fontshare.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet">'
          '<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">'
@@ -15,17 +15,79 @@ PAGES = [('index.html', 'Rozcestník', '', 'Zpět na rozcestník všech 5 projek
          ('earnings.html', 'Earnings Call', '1', 'Ohodnoť tón managementu a zjisti, jestli nervozita předpověděla pád akcie.'),
          ('portfolio.html', 'Portfolio', '2', 'Porovnej váhy s cílem a dostaneš přesné příkazy BUY a SELL.'),
          ('fraud.html', 'Fraud Detector', '3', 'Lupa nad výkazy: Beneish, Altman, Benford a rizikové skóre.'),
-         ('copy.html', 'Copy Trader', '4', 'Vyplatí se kopírovat obchody kongresmanů? Simulace na skutečných datech.'),
-         ('traders.html', 'Copy Traders', '5', 'Kopírovat krypto tradery jako v aplikaci FOMO? Žebříček a simulace na skutečných účtech.')]
+         ('copy.html', 'Politici a fondy', '4', 'Vyplatí se kopírovat obchody kongresmanů? Simulace na skutečných datech.'),
+         ('traders.html', 'Krypto tradeři', '5', 'Kopírovat krypto tradery jako v aplikaci FOMO? Žebříček a simulace na skutečných účtech.')]
 ASSETS = ['icon.svg', 'favicon.png', 'apple-touch-icon.png', 'og.png']
 # 5 projektů se přestěhovalo na weby podle tématu (12/2026); build je zapíše do jejich lokálních repozitářů
-MOVED = {'earnings.html': '/kvanta/earnings/', 'copy.html': '/kvanta/copy-trader/', 'traders.html': '/kvanta/krypto-trader/',
+MOVED = {'earnings.html': '/kvanta/earnings/', 'copy.html': '/kvanta/kopirovani/', 'traders.html': '/kvanta/kopirovani/krypto/',
          'portfolio.html': '/investi-n-stit/rebalancer/', 'fraud.html': '/radce/podvody/'}
 DOCS = pathlib.Path.home() / 'Documents'
 HUBS = {'/kvanta/': (DOCS / 'kvanta', 'Trading · Kvanta'), '/investi-n-stit/': (DOCS / 'GitHub' / 'investi-n-stit', 'Investice · Investiční štít'),
         '/radce/': (DOCS / 'GitHub' / 'radce', 'Podnikání · Rádce')}
-BACK = ('<a id="hub-back" href="{}" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:7px 13px;border-radius:999px;'
-        'background:rgba(17,17,24,.88);color:#fff;font:600 13px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.3)">← {}</a>')
+TGL = ('<button class="tgl" id="tgl" type="button" aria-pressed="false" aria-label="Přepnout tmavý režim">'
+       '<b style="left:12px;top:8px"></b><b style="left:20px;top:20px"></b><b style="left:9px;top:23px"></b><i></i></button>')
+# Přestěhované stránky dostanou kabát svého webu: jeho menu, barvy a písma. Vnitřek nástrojů (terminály, grafy) se nemění.
+HUBBAR_CSS = (
+    '.hubbar{top:12px;margin:12px max(3vw,12px) 0;border-radius:999px;border:1px solid var(--hb-line);background:var(--hb-bg);color:var(--hb-ink);'
+    'backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 10px 40px -12px rgba(0,0,0,.4);padding:8px 10px 8px 18px}'
+    '.hubbar .brand{font:var(--hb-logo);color:inherit;gap:10px}.hubbar .brand svg{width:30px;height:30px;flex:none}'
+    '.hubbar .nav a{color:var(--hb-dim);border-radius:999px}.hubbar .nav a:hover{color:var(--hb-ink);background:rgba(127,127,160,.16)}'
+    '.hubbar .nav a[aria-current=page],:root[data-theme=dark] .hubbar .nav a[aria-current=page]{background:var(--hb-acc);color:var(--hb-on);box-shadow:0 0 22px -4px var(--hb-acc)}'
+    '.hubbar .menu-btn{background:var(--hb-acc);color:var(--hb-on);border:0}'
+    '@media(max-width:1020px){.hubbar{border-radius:24px}}'
+    '.subtabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:18px auto 0;padding:0 16px}'
+    '.subtabs a{text-decoration:none;font-weight:700;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}'
+    '.subtabs a[aria-current=page]{background:var(--navy);color:#fff;border-color:var(--navy)}'
+    ':root[data-theme=dark] .subtabs a[aria-current=page]{background:var(--lime);color:var(--navy);border-color:var(--lime)}'
+    '.ptitle h1>span:first-child{display:none}')
+KV_LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#c8ff3d"/><path d="M6 22l6-7 5 4 9-11" stroke="#0b1446" '
+           'stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Kvanta')
+ST_LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true" style="color:#4F7CFF"><path d="M16 3 5 7v8c0 7 4.6 12 11 14 6.4-2 11-7 11-14V7L16 3Z" fill="currentColor" opacity=".2"/>'
+           '<path d="M16 3 5 7v8c0 7 4.6 12 11 14 6.4-2 11-7 11-14V7L16 3Z" fill="none" stroke="currentColor" stroke-width="2"/>'
+           '<path d="m10 19 4-5 3 3 5-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Investiční štít')
+RA_LOGO = ('<span style="display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6c3cff,#ff4f8b);'
+           'color:#fff;font:800 15px var(--sans)">Kč</span>Rádce podnikatele')
+SKINS = {
+    '/kvanta/': dict(home='/kvanta/', key='kv-theme', default='light', word='KVANTA', logo=KV_LOGO, toggle=True,
+        fonts='<link rel="preconnect" href="https://api.fontshare.com"><link href="https://api.fontshare.com/v2/css?f[]=tanker@400&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">'
+              '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">',
+        nav=[('Robot', '/kvanta/robot/'), ('Laboratoř', '/kvanta/laborator/'), ('Kronos', '/kvanta/kronos/'), ('Kopírovat', '/kvanta/kopirovani/'),
+             ('Riziko', '/kvanta/riziko/'), ('Makro', '/kvanta/makro/'), ('Terminál', '/kvanta/terminal/')],
+        css=':root{--bg:#fff6e3;--card:#fffdf7;--ink:#12153a;--muted:#5d6185;--soft:#8d90b0;--line:rgba(18,21,58,.12);--navy:#0b1446;--navy2:#16237a;--lime:#c8ff3d;'
+            '--blue:#3a6bff;--em:#25e0a4;--coral:#ff5c6c;--s1:#e9fbf2;--s2:#e9edff;--display:"Tanker",Impact,"Arial Narrow",sans-serif;--sans:"Satoshi",system-ui,sans-serif;'
+            '--hb-bg:rgba(11,20,70,.86);--hb-ink:#fff;--hb-dim:#dfe4ff;--hb-line:rgba(255,255,255,.12);--hb-acc:#c8ff3d;--hb-on:#0b1446;--hb-logo:400 24px/1 var(--display)}'
+            ':root[data-theme=dark]{--bg:#0f1638;--card:#141c47;--ink:#eef0ff;--muted:#a8afd8;--soft:#6f78a8;--line:rgba(238,240,255,.14);--s1:#10284a;--s2:#18235a}'
+            'h1,h2,h3,.caption,.ptitle h1,.sec-h h2{font-weight:400;letter-spacing:.01em}.ptitle h1{text-transform:uppercase}'),
+    '/investi-n-stit/': dict(home='/investi-n-stit/', key='stit-theme', default='light', word='ŠTÍT', logo=ST_LOGO, toggle=True,
+        fonts='<link rel="preconnect" href="https://api.fontshare.com"><link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">'
+              '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">',
+        nav=[('Akcie', '/investi-n-stit/#prehled'), ('Portfolio', '/investi-n-stit/#portfolio'),
+             ('Riziko portfolia', '/investi-n-stit/riziko-portfolia/'), ('Rebalancování', '/investi-n-stit/rebalancer/'),
+             ('Nemovitosti', '/investi-n-stit/#nemovitosti'), ('Auta', '/investi-n-stit/#auta')],
+        css=':root{--bg:#FBF7EE;--card:#fff;--ink:#0B1238;--muted:#4B5170;--soft:#7A7F99;--line:rgba(11,18,56,.11);--navy:#0B1238;--blue:#2B4BFF;--em:#0E9F6E;--lime:#7C5CFF;'
+            '--s1:#eef1ff;--s2:#f3efff;--display:"Cabinet Grotesk","Satoshi",system-ui,sans-serif;--sans:"Satoshi",system-ui,sans-serif;'
+            '--hb-bg:rgba(255,255,255,.82);--hb-ink:#0B1238;--hb-dim:#4B5170;--hb-line:rgba(11,18,56,.11);--hb-acc:#2B4BFF;--hb-on:#fff;--hb-logo:800 19px/1 var(--display)}'
+            ':root[data-theme=dark]{--bg:#050816;--card:#0D1433;--ink:#EEF2FF;--muted:#A3AED6;--soft:#6E79A8;--line:rgba(160,180,255,.14);--blue:#4F7CFF;--em:#2EE6A6;--lime:#7C5CFF;'
+            '--s1:#0A1030;--s2:#111A40;--hb-bg:rgba(13,20,51,.82);--hb-ink:#EEF2FF;--hb-dim:#A3AED6;--hb-line:rgba(160,180,255,.14);--hb-acc:#4F7CFF}'
+            ':root[data-theme=dark] .subtabs a[aria-current=page]{color:#fff}'),
+    '/radce/': dict(home='/radce/', key=None, default='light', word='RÁDCE', logo=RA_LOGO, toggle=False,
+        fonts='<link rel="preconnect" href="https://api.fontshare.com"><link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">'
+              '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">',
+        nav=[('Úvod', '/radce/'), ('Všechna témata', '/radce/#vse'), ('Detektor podvodů', '/radce/podvody/'), ('E-shop', '/radce/eshop/')],
+        css=':root{--bg:#fff9f1;--card:#fff;--ink:#1e1b3a;--muted:#5b5876;--soft:#8d89a6;--line:#f0e2d0;--navy:#1e1b3a;--blue:#6c3cff;--em:#12a26b;--lime:#6c3cff;'
+            '--s1:#efe8ff;--s2:#fff4e6;--display:"General Sans","Satoshi",system-ui,sans-serif;--sans:"Satoshi",system-ui,sans-serif;'
+            '--hb-bg:rgba(255,255,255,.86);--hb-ink:#1e1b3a;--hb-dim:#5b5876;--hb-line:#f0e2d0;--hb-acc:#6c3cff;--hb-on:#fff;--hb-logo:700 18px/1 var(--display)}'),
+}
+# Kopírování v Kvantě má dvě záložky
+TABS = {'/kvanta/kopirovani/': [('Politici a fondy', '/kvanta/kopirovani/'), ('Krypto tradeři', '/kvanta/kopirovani/krypto/')]}
+
+
+def hubbar(s, url):
+    cur = max((u for _, u in s['nav'] if '#' not in u and url.startswith(u)), key=len, default=None)  # nejdelší shoda, ať nesvítí „Úvod“
+    links = ''.join(f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for t, u in s['nav'])
+    return (f'<header class="topbar hubbar"><a class="brand" href="{s["home"]}">{s["logo"]}</a>'
+            f'<nav class="nav" id="nav" aria-label="Stránky">{links}</nav><div class="tb-actions">{TGL if s["toggle"] else ""}'
+            '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button></div></header>')
 
 
 def head(title, name):
@@ -47,8 +109,7 @@ def topbar(cur):
         for f, t, n, _ in PAGES)
     return (f'<header class="topbar"><a class="brand" href="index.html" aria-label="fin-agent – rozcestník">'
             f'<span class="brand-bot"></span>fin-agent</a><nav class="nav" id="nav" aria-label="Projekty">{links}</nav>'
-            '<div class="tb-actions"><button class="tgl" id="tgl" type="button" aria-pressed="false" aria-label="Přepnout tmavý režim">'
-            '<b style="left:12px;top:8px"></b><b style="left:20px;top:20px"></b><b style="left:9px;top:23px"></b><i></i></button>'
+            f'<div class="tb-actions">{TGL}'
             '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button></div></header>')
 
 
@@ -68,11 +129,26 @@ for f in src.glob('*.src.html'):
     name = f.name.replace('.src', '')
     h = f.read_text()
     h = re.sub(r'<!--@HEAD:(.*?)@-->', lambda m: head(m.group(1), name), h)
-    h = h.replace('<!--@TOPBAR@-->', topbar(name))
+    hub = next((k for k in HUBS if MOVED.get(name, '').startswith(k)), None)
+    if hub:  # kabát webu, kde stránka bydlí; bez číslování a karty „Další projekt“ z fin-agentu
+        sk, url = SKINS[hub], MOVED[name]
+        tabs = next((t for k, t in TABS.items() if url.startswith(k)), None)
+        sub = ('<nav class="subtabs" aria-label="Kopírování">' + ''.join(f'<a href="{u}"{" aria-current=page" if u == url else ""}>{t}</a>' for t, u in tabs) + '</nav>') if tabs else ''
+        h = h.replace('<!--@TOPBAR@-->', hubbar(sk, url) + sub)
+        h = h.replace(FONTS, sk['fonts']).replace('</head>', f'<style>{HUBBAR_CSS}{sk["css"]}</style></head>', 1)
+        theme = f"localStorage.getItem('{sk['key']}')" if sk['key'] else 'null'
+        h = h.replace("const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t",
+                      f"document.documentElement.dataset.theme={theme}||'{sk['default']}'")
+        h = h.replace('fin-agent — student@mbp', HUBS[hub][1].split(' · ')[1].lower() + ' — student@mbp')
+        h = re.sub(r"meta:'projekt \d · ", "meta:'", h)
+        h = h.replace(DESC, re.search(r'<title>(.*?)</title>', h).group(1))
+    else:
+        h = h.replace('<!--@TOPBAR@-->', topbar(name))
     h = h.replace('<body>', f'<body data-page="{name[:-5]}">', 1)
-    h = h.replace('</main>', nextcard(name) + '</main>', 1)
-    h = h.replace('</footer>', '<div class="wordmark springy" aria-hidden="true">fin-agent</div></footer>', 1)
-    h = h.replace('/*@JS@*/', js + "\n$$('.brand-bot').forEach(n=>n.innerHTML=robotSVG());\n")
+    h = h.replace('</main>', ('' if hub else nextcard(name)) + '</main>', 1)
+    h = h.replace('</footer>', f'<div class="wordmark springy" aria-hidden="true">{SKINS[hub]["word"] if hub else "fin-agent"}</div></footer>', 1)
+    h = h.replace('/*@JS@*/', (js.replace("localStorage.setItem('theme'", f"localStorage.setItem('{SKINS[hub]['key']}'") if hub and SKINS[hub]['key'] else js)
+                  + "\n$$('.brand-bot').forEach(n=>n.innerHTML=robotSVG());\n")
     if '/*@DATA@*/' in h:
         h = h.replace('/*@DATA@*/', open(root / 'data' / 'data.json').read().replace('</', '<\\/'))
     if '/*@TRADERS@*/' in h:
@@ -81,15 +157,13 @@ for f in src.glob('*.src.html'):
     for m, u in MOVED.items():
         h = h.replace(f'"{m}"', f'"{u}"')
     if name in MOVED:
-        # stránka bydlí na webu svého tématu; tady zůstane jen přesměrování
+        # stránka bydlí na webu svého tématu (kabát toho webu)
         for a in ['index.html'] + ASSETS:
             h = h.replace(f'"{a}"', '"/fin-agent/' + ('' if a == 'index.html' else a) + '"')
-        hub = next(k for k in HUBS if MOVED[name].startswith(k))
         dst = HUBS[hub][0] / MOVED[name][len(hub):] / 'index.html'
         if dst.parent.parent.exists():
             dst.parent.mkdir(exist_ok=True)
-            i = h.lower().rfind('</body>')
-            dst.write_text(h[:i] + BACK.format(hub, HUBS[hub][1]) + h[i:])
+            dst.write_text(h.replace('fin-agent v2.0.0', HUBS[hub][1].split(' · ')[1].lower()))
             print('  ->', dst)
         continue  # v docs/ zůstanou jen stránky, které tu opravdu bydlí
     (out / name).write_text(h)

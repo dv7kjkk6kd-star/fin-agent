@@ -1,6 +1,6 @@
 # fin-agent – 5 finance projektů
 
-> **Přestěhováno 14. 12. 2026:** fin-agent je teď výloha „O mně“. 5 projektových stránek bydlí na webech podle tématu (slovník MOVED v build.py): earnings, copy a traders v kvanta, portfolio v investi-n-stit/rebalancer, fraud v radce/podvody. python3 build.py je zapíše rovnou do lokálních klonů těch repozitářů a do docs/ je nezapisuje; web se servíruje ze složky docs/ (GitHub Pages: main, /docs). Pak commitni a pushni i ty repozitáře.
+> **Přestěhováno 14. 12. 2026:** fin-agent je teď výloha „O mně“. 5 projektových stránek bydlí na webech podle tématu (slovník MOVED v build.py): earnings v kvanta, copy v kvanta/kopirovani (Politici a fondy), traders v kvanta/kopirovani/krypto (Krypto tradeři), portfolio v investi-n-stit/rebalancer, fraud v radce/podvody. python3 build.py je zapíše rovnou do lokálních klonů těch repozitářů a do docs/ je nezapisuje. Každá dostane kabát svého webu (SKINS v build.py: menu, barvy, písma), vnitřek nástrojů se nemění; web se servíruje ze složky docs/ (GitHub Pages: main, /docs). Pak commitni a pushni i ty repozitáře.
 
 
 Statický web (HTML/CSS/JS bez frameworku a bez npm) pro studenta financí. Vznikl podle Instagram reelu „3 AI finance projekty“ a je publikovaný jako artefakt na claude.ai: https://claude.ai/artifact/LyFpkVLGDUxNTEpEofw81y
