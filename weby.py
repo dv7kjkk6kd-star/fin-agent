@@ -21,8 +21,7 @@ SKINS = {
     '/kvanta/': dict(home='/kvanta/', key='kv-theme', default='light', word='KVANTA', logo=KV_LOGO, toggle=True,
         fonts='<link rel="preconnect" href="https://api.fontshare.com"><link href="https://api.fontshare.com/v2/css?f[]=tanker@400&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">'
               '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">',
-        nav=[('Robot', '/kvanta/robot/'), ('Laboratoř', '/kvanta/laborator/'), ('Kronos', '/kvanta/kronos/'), ('Kopírovat', '/kvanta/kopirovani/'),
-             ('Riziko', '/kvanta/riziko/'), ('Makro', '/kvanta/makro/'), ('Terminál', '/kvanta/terminal/')],
+        nav=[('Robot', '/kvanta/robot/'), ('Laboratoř', '/kvanta/laborator/'), ('Kronos', '/kvanta/kronos/'), ('Riziko', '/kvanta/riziko/'), ('Makro', '/kvanta/makro/'), ('Terminál', '/kvanta/terminal/')],
         css=':root{--bg:#fff6e3;--card:#fffdf7;--ink:#12153a;--muted:#5d6185;--soft:#8d90b0;--line:rgba(18,21,58,.12);--navy:#0b1446;--navy2:#16237a;--lime:#c8ff3d;'
             '--blue:#3a6bff;--em:#25e0a4;--coral:#ff5c6c;--s1:#e9fbf2;--s2:#e9edff;--display:"Tanker",Impact,"Arial Narrow",sans-serif;--sans:"Satoshi",system-ui,sans-serif;'
             '--hb-bg:rgba(11,20,70,.86);--hb-ink:#fff;--hb-dim:#dfe4ff;--hb-line:rgba(255,255,255,.12);--hb-acc:#c8ff3d;--hb-on:#0b1446;--hb-logo:400 24px/1 var(--display)}'
@@ -32,8 +31,7 @@ SKINS = {
         fonts='<link rel="preconnect" href="https://api.fontshare.com"><link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">'
               '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">',
         nav=[('Akcie', '/investi-n-stit/#prehled'), ('Portfolio', '/investi-n-stit/#portfolio'),
-             ('Riziko portfolia', '/investi-n-stit/#riziko'), ('Krize', '/investi-n-stit/#krize'), ('Rebalancování', '/investi-n-stit/#rebalancovani'),
-             ('Nemovitosti', '/investi-n-stit/#nemovitosti'), ('Auta', '/investi-n-stit/#auta')],
+             ('Riziko portfolia', '/investi-n-stit/#riziko'), ('Krize', '/investi-n-stit/#krize'), ('Nemovitosti', '/investi-n-stit/#nemovitosti'), ('Auta', '/investi-n-stit/#auta')],
         css=':root{--bg:#FBF7EE;--card:#fff;--ink:#0B1238;--muted:#4B5170;--soft:#7A7F99;--line:rgba(11,18,56,.11);--navy:#0B1238;--blue:#2B4BFF;--em:#0E9F6E;--lime:#7C5CFF;'
             '--s1:#eef1ff;--s2:#f3efff;--display:"Cabinet Grotesk","Satoshi",system-ui,sans-serif;--sans:"Satoshi",system-ui,sans-serif;'
             '--hb-bg:rgba(255,255,255,.82);--hb-ink:#0B1238;--hb-dim:#4B5170;--hb-line:rgba(11,18,56,.11);--hb-acc:#2B4BFF;--hb-on:#fff;--hb-logo:800 19px/1 var(--display)}'
@@ -43,7 +41,7 @@ SKINS = {
     '/radce/': dict(home='/radce/', key=None, default='light', word='RÁDCE', logo=RA_LOGO, toggle=False,
         fonts='<link rel="preconnect" href="https://api.fontshare.com"><link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">'
               '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">',
-        nav=[('Úvod', '/radce/'), ('Všechna témata', '/radce/#vse'), ('Detektor podvodů', '/radce/podvody/'), ('E-shop', '/radce/eshop/')],
+        nav=[('Úvod', '/radce/'), ('Všechna témata', '/radce/#vse'), ('E-shop', '/radce/eshop/')],
         css=':root{--bg:#fff9f1;--card:#fff;--ink:#1e1b3a;--muted:#5b5876;--soft:#8d89a6;--line:#f0e2d0;--navy:#1e1b3a;--blue:#6c3cff;--em:#12a26b;--lime:#6c3cff;'
             '--s1:#efe8ff;--s2:#fff4e6;--display:"General Sans","Satoshi",system-ui,sans-serif;--sans:"Satoshi",system-ui,sans-serif;'
             '--hb-bg:rgba(255,255,255,.86);--hb-ink:#1e1b3a;--hb-dim:#5b5876;--hb-line:#f0e2d0;--hb-acc:#6c3cff;--hb-on:#fff;--hb-logo:700 18px/1 var(--display)}'),
